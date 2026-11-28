@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/tor-browser-fallo-ip-corregido-cve-2026-92027.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "e08c158c613923f430a1e089a69454b67c79c902aaf0690b98e1ffd4d197b10a",
   "caption_sha256": "8af324686d0fe5ffa9cfec3b0f2af3af6197a37751da61f0334a75226ed94bbf",
   "created_at": "2026-11-28T19:09:49.651647+00:00",
-  "container_id": "18000726807110510"
+  "container_id": "18000726807110510",
+  "threads_media_id": "18129885307898129",
+  "completed_at": "2026-11-28T19:09:59.047787+00:00"
 }

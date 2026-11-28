@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/hollow-knight-silksong-sea-of-sorrow-11-diciembre-2026.html",
   "caption_sha256": "f9fc25a05bbf588dddf6e9aff5e788feb507462214e41731afc7266c6d006f4c",
   "image_sha256": "8329d455475c2bff9b30002b60f232ad5f52771a0dbb1160a6a10f145b2dee01",
-  "created_at": "2026-11-28T13:10:13.802485+00:00"
+  "created_at": "2026-11-28T13:10:13.802485+00:00",
+  "x_post_id": "2126664980548251992",
+  "published_at": "2026-11-28T13:10:17.779390+00:00"
 }

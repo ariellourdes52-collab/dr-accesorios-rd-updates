@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/openai-apple-contrademandas-secretos-comerciales-2026.html",
   "title": "OpenAI presenta contrademandas contra Apple",
   "jpeg_sha256": "a7cba6a826f140475bdc31ccdf8934cae250d23ffacf6e6fa46d751563af8a63",
   "caption_sha256": "2977f6e9c086db644a48584ae660ffa4526b1dd44523c3a3ba3070635c2e7fbe",
-  "created_at": "2026-11-28T23:09:34.273829+00:00"
+  "created_at": "2026-11-28T23:09:34.273829+00:00",
+  "facebook_media_id": "875159429020764_122146533003183523",
+  "completed_at": "2026-11-28T23:09:38.451197+00:00"
 }

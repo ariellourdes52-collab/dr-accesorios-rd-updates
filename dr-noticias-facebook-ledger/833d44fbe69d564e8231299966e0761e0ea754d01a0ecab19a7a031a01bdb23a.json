@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/tor-browser-fallo-ip-corregido-cve-2026-92027.html",
   "title": "Tor Browser: revelan un fallo ya corregido",
   "jpeg_sha256": "e08c158c613923f430a1e089a69454b67c79c902aaf0690b98e1ffd4d197b10a",
   "caption_sha256": "24206aef8b3a559aed01ede96bc30289cf9b6cca8a4df2290dba1909a5b4dd6c",
-  "created_at": "2026-11-28T19:09:33.268145+00:00"
+  "created_at": "2026-11-28T19:09:33.268145+00:00",
+  "facebook_media_id": "875159429020764_122146521717183523",
+  "completed_at": "2026-11-28T19:09:37.186194+00:00"
 }

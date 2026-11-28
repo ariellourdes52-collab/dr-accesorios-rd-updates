@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/hollow-knight-silksong-sea-of-sorrow-11-diciembre-2026.html",
   "title": "Silksong: Sea of Sorrow llega el 11 de diciembre",
   "image_sha256": "8329d455475c2bff9b30002b60f232ad5f52771a0dbb1160a6a10f145b2dee01",
   "caption_sha256": "7e105da7523f71ef6cff899740b22062d4675d30f16af91bc6c6218ce024133e",
-  "created_at": "2026-11-28T13:09:10.564350+00:00"
+  "created_at": "2026-11-28T13:09:10.564350+00:00",
+  "container_id": "18186458218429315"
 }

@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/apple-certificados-emsign-30-noviembre-2026.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "be9c8020387df0bb1bb81291df03b2228474b576af1f0d430ec501bb6610b396",
   "caption_sha256": "22aa2a0b9a07a01ad26447584c8812ee3898c46f150b91b329ca026e74a7b82e",
   "created_at": "2026-11-29T20:09:42.560906+00:00",
-  "container_id": "18000869214110510"
+  "container_id": "18000869214110510",
+  "threads_media_id": "18216066118362140",
+  "completed_at": "2026-11-29T20:09:52.304701+00:00"
 }

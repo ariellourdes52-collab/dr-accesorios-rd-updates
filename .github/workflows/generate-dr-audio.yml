@@ -53,17 +53,6 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install generator dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install --disable-pip-version-check --quiet \
-            google-genai google-auth requests beautifulsoup4 httpx
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo apt-get install -y ffmpeg
-          fi
-
       - name: Compute Gemini daily quota cache key
         id: quota-key
         shell: bash
@@ -86,7 +75,53 @@ jobs:
           restore-keys: |
             dr-audio-pending-
 
+      - name: Check cached Hosting cooldown before generating
+        id: hosting-guard
+        env:
+          EVENT_NAME: '${{ github.event_name }}'
+          SCHEDULER_GUARD: '${{ inputs.scheduler_guard }}'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, math, os, time
+          from pathlib import Path
+          path = Path("dr_audio_build/dr-audio/.hosting-create-version-retry.json")
+          deferred = False
+          try:
+              state = json.loads(path.read_text(encoding="utf-8"))
+              until = float(state["retryAt"])
+              deferred = math.isfinite(until) and until > time.time()
+          except (OSError, ValueError, TypeError, KeyError, OverflowError):
+              pass
+          # Explicit manual runs may probe after the operator frees storage.
+          # Watchdog dispatches and automatic triggers never bypass cooldown.
+          if deferred and state.get("storageQuotaExceeded") is True and os.environ["EVENT_NAME"] == "workflow_dispatch" and os.environ["SCHEDULER_GUARD"] != "true":
+              path.unlink()
+              deferred = False
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("deferred=" + str(deferred).lower(), file=out)
+          if deferred:
+              remaining = max(1, math.ceil(until - time.time()))
+              msg = f"Hosting publish deferred for {remaining}s; pending audio retained in cache. No publish attempted."
+              print("::warning title=DR Audio Hosting cooldown::" + msg)
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                  print("### DR Audio publication deferred\n\n" + msg, file=out)
+          PY
+
+      - name: Install generator dependencies
+        if: steps.hosting-guard.outputs.deferred != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --quiet \
+            google-genai google-auth requests beautifulsoup4 httpx
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+
       - name: Restore partial TTS chunk cache
+        if: steps.hosting-guard.outputs.deferred != 'true'
         uses: actions/cache/restore@v4
         with:
           path: .dr-audio-chunks
@@ -95,6 +130,7 @@ jobs:
             dr-audio-chunks-
 
       - name: Generate missing shared audio and preserve history
+        if: steps.hosting-guard.outputs.deferred != 'true'
         env:
           GEMINI_API_KEY_DR_AUDIO: '${{ secrets.GEMINI_API_KEY_DR_AUDIO }}'
           EVENT_NAME: '${{ github.event_name }}'
@@ -145,6 +181,7 @@ jobs:
             $OPPORTUNISTIC
 
       - name: Deploy DR Audio preserving all other Hosting files
+        if: steps.hosting-guard.outputs.deferred != 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
         run: python scripts/deploy_shared_dr_audio.py dr_audio_build
@@ -157,7 +194,7 @@ jobs:
           key: dr-audio-pending-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save partial TTS chunk cache
-        if: always()
+        if: always() && steps.hosting-guard.outputs.deferred == 'false'
         uses: actions/cache/save@v4
         with:
           path: .dr-audio-chunks
@@ -182,7 +219,7 @@ jobs:
           key: ${{ steps.quota-key.outputs.key }}
 
       - name: Summary
-        if: success()
+        if: success() && steps.hosting-guard.outputs.deferred == 'false'
         shell: bash
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"

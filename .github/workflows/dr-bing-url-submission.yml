@@ -1,5 +1,8 @@
 name: DR Blog - Bing URL Submission
 on:
+  push:
+    branches: [main]
+    paths: ['scripts/dr_bing_submit.py', 'tests/test_dr_bing_submit.py', '.github/workflows/dr-bing-url-submission.yml']
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
@@ -28,7 +31,7 @@ jobs:
         env:
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
-          DR_BING_DRY_RUN: ${{ inputs.dry_run }}
+          DR_BING_DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run }}
         run: |
           if [ "$DR_BING_DRY_RUN" = "true" ]; then
             python scripts/dr_bing_submit.py --dry-run

@@ -170,6 +170,18 @@ class BingTests(unittest.TestCase):
                 b.bing('SubmitUrlBatch', 'secret-test-key', {'siteUrl': b.SITE, 'urlList': [URL]})
             req.assert_called_once()
             retry.assert_not_called()
+    def test_invalid_transport_url_is_safe(self):
+        with patch.object(b.urllib.request, 'urlopen', side_effect=b.http.client.InvalidURL('secret-test-key')):
+            with self.assertRaisesRegex(b.SafeError, 'Invalid URL in HTTP request or redirect') as cm:
+                b.bing('GetUrlSubmissionQuota', 'secret-test-key')
+            self.assertIn('Bing API GetUrlSubmissionQuota', str(cm.exception))
+            self.assertNotIn('secret-test-key', str(cm.exception))
+
+    def test_malformed_sitemap_urls_not_eligible(self):
+        for value in (URL.replace('noticia', 'noticia rota'), URL.replace('noticia', 'notic\n' + 'ia'), URL.replace('noticia', 'noticía'), 'https://[invalid'):
+            self.assertFalse(b.eligible(value), repr(value))
+        self.assertTrue(b.eligible(URL.replace('noticia', 'notic%C3%ADa')))
+
     def test_url_filters(self):
         self.assertTrue(b.eligible(URL))
         for u in [URL+'?m=1', URL+'#comments', URL.replace('https:', 'http:'),

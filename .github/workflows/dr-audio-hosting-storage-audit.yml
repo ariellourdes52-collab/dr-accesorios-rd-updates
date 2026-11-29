@@ -1,4 +1,4 @@
-name: DR Audio Hosting guarded cleanup
+name: DR Audio Hosting storage audit (read-only)
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --quiet google-auth requests
-      - name: Remove redundant historical versions only
+      - name: Audit current Hosting inventory without changes
         env:
           FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
         shell: bash
@@ -68,52 +68,5 @@ jobs:
                   for rel in releases[:8]:
                       v=rel.get("version",{})
                       print("RECENT_RELEASE",json.dumps({"release":rel.get("name"),"version":v.get("name"),"status":v.get("status"),"bytes":v.get("versionBytes"),"time":rel.get("releaseTime")}))
-          # Explicitly scoped to the historical versions observed in the audit.
-          root="sites/dr-accesorios-rd"
-          candidates=["038e17a28b15d822","ac83d2d8bb4e48e8","6d098970cd77a07e","a16e6629490873f1","56d139fb896a1a81"]
-          keep={"b6bb96430f29ecb4","4b9b8690902b3244","e16d1bce259e7c10"}
-          def inventory(version):
-              return {x["path"]:x["hash"] for x in pages(root+"/versions/"+version+"/files","files")}
-          def live():
-              channels=list(pages(root+"/channels","channels"))
-              assert len(channels)==1 and channels[0]["name"].endswith("/live"), "Unexpected channel inventory"
-              return channels[0]["release"]["version"]["name"].rsplit("/",1)[-1]
-          initial=live()
-          assert initial=="b6bb96430f29ecb4", "Live version changed; stop"
-          current=inventory(initial)
-          assert current, "Empty live inventory"
-          preserved=set(current.items())
-          retained_configs=[get(root+"/versions/"+initial).get("config",{})]
-          for k in sorted(keep-{initial}):
-              retained=get(root+"/versions/"+k)
-              assert retained.get("status")=="FINALIZED", "Rollback unavailable"
-              rollback=inventory(k)
-              assert rollback, "Empty rollback inventory"
-              preserved.update(rollback.items())
-              retained_configs.append(retained.get("config",{}))
-          # Permit obsolete catalog snapshots only; never remove unique media,
-          # site files, or serving configurations. Keep both rollback versions.
-          deleted=0
-          for version in candidates:
-              assert version not in keep and live()==initial
-              meta=get(root+"/versions/"+version)
-              if meta.get("status")!="FINALIZED":
-                  print("SKIP status",version,meta.get("status")); continue
-              old=inventory(version)
-              assert old, "Empty old inventory"
-              missing=sorted((p,h) for p,h in old.items() if (p,h) not in preserved)
-              print("HISTORICAL_DIFFERENCES",version,json.dumps([p for p,h in missing]))
-              if any(p!="/dr-audio/index.json" for p,h in missing):
-                  print("SKIP unique non-catalog content",version); continue
-              if meta.get("config",{}) not in retained_configs:
-                  print("SKIP unique serving config",version); continue
-              assert live()==initial
-              r=s.delete(base+root+"/versions/"+version,timeout=30)
-              print("DELETE",version,r.status_code,flush=True)
-              r.raise_for_status()
-              deleted+=1
-          assert live()==initial
-          assert inventory(initial)==current, "Live inventory changed"
-          print("GUARDED CLEANUP COMPLETE; deleted versions:",deleted,"; live unchanged")
-
+          print("READ-ONLY AUDIT COMPLETE; no versions or releases modified")
           PY

@@ -81,6 +81,10 @@ def hosting_quota_diagnostic(response) -> tuple[dict, float]:
     for key in ("status", "message"):
         if isinstance(error.get(key), str):
             diagnostic[key] = error[key][:1000]
+    # A storage quota is persistent; do not treat it as a short request-rate limit.
+    if "hosting storage quota" in diagnostic.get("message", "").lower():
+        diagnostic["storageQuotaExceeded"] = True
+        delay = max(delay, 6 * 3600)
     details = error.get("details", [])
     if not isinstance(details, list):
         return diagnostic, delay
@@ -420,7 +424,8 @@ def main() -> None:
             print("Firebase Hosting quota diagnostic: " +
                   json.dumps(diagnostic, ensure_ascii=True), flush=True)
             cooldown_path.write_text(
-                json.dumps({"retryAt": time.time() + delay}) + "\n",
+                json.dumps({"retryAt": time.time() + delay,
+                            "storageQuotaExceeded": diagnostic.get("storageQuotaExceeded", False)}) + "\n",
                 encoding="utf-8",
             )
             raise RuntimeError(

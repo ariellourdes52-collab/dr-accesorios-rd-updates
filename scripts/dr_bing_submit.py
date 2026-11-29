@@ -1,6 +1,7 @@
 """Blogger -> Bing URL Submission API. Standard library only; no IndexNow key."""
 import argparse
 import base64
+import http.client
 import json
 import os
 import re
@@ -22,12 +23,14 @@ class SafeError(Exception):
     pass
 
 def request(url, data=None, headers=None):
-    req = urllib.request.Request(url, data=data, headers=headers or {})
     try:
+        req = urllib.request.Request(url, data=data, headers=headers or {})
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, r.url, r.headers, r.read(8_000_001)
     except urllib.error.HTTPError as e:
         raise SafeError('HTTP %s' % e.code) from None
+    except http.client.InvalidURL:
+        raise SafeError('Invalid URL in HTTP request or redirect') from None
     except (OSError, ValueError):
         # Never print URL-bearing exceptions: Bing API key is a query parameter.
         raise SafeError('Network request failed') from None
@@ -45,7 +48,14 @@ def critical_get(url, headers=None):
             time.sleep((1, 3)[attempt])
 
 def eligible(url):
-    p = urllib.parse.urlsplit(url)
+    # Reject malformed sitemap URLs instead of allowing http.client.InvalidURL
+    # or silently normalizing control characters into a different URL.
+    if not url.isascii() or any(ord(c) <= 32 or ord(c) == 127 for c in url):
+        return False
+    try:
+        p = urllib.parse.urlsplit(url)
+    except ValueError:
+        return False
     return (p.scheme == 'https' and p.netloc == 'draccesoriosrd.blogspot.com'
             and not p.query and not p.fragment
             and bool(re.fullmatch(r'/(?:20\d{2}/\d{2}/[^/]+\.html|p/[^/]+\.html)', p.path))
@@ -142,7 +152,7 @@ def read_state():
     except SafeError as e:
         if str(e) == 'HTTP 404':
             return None, None
-        raise
+        raise SafeError('GitHub state read: %s' % e) from None
     obj = json.loads(raw)
     state = json.loads(base64.b64decode(obj['content']))
     if state.get('version') != 1 or not isinstance(state.get('urls'), dict):

@@ -68,5 +68,38 @@ jobs:
                   for rel in releases[:8]:
                       v=rel.get("version",{})
                       print("RECENT_RELEASE",json.dumps({"release":rel.get("name"),"version":v.get("name"),"status":v.get("status"),"bytes":v.get("versionBytes"),"time":rel.get("releaseTime")}))
+          # Compare immutable inventories; never delete or alter a release.
+          for site_id in ("dr-accesorios-rd","dr-accesorios-rd-audio-en"):
+              root="sites/"+site_id
+              channels=list(pages(root+"/channels","channels"))
+              if len(channels)!=1 or not channels[0]["name"].endswith("/live"):
+                  print("COMPARE_SKIP",site_id,"unexpected channels"); continue
+              live=channels[0]["release"]["version"]["name"].rsplit("/",1)[-1]
+              releases=list(pages(root+"/channels/live/releases","releases"))
+              versions={v["name"].rsplit("/",1)[-1]:v for v in pages(root+"/versions","versions") if v.get("status")=="FINALIZED"}
+              ordered=list(dict.fromkeys(rel.get("version",{}).get("name","").rsplit("/",1)[-1] for rel in releases))
+              rollback=next((v for v in ordered if v!=live and v in versions),None)
+              if live not in versions or not rollback:
+                  print("COMPARE_SKIP",site_id,"active or rollback missing"); continue
+              def inventory(v):
+                  rows=list(pages(root+"/versions/"+v+"/files","files"))
+                  inv={x["path"]:x["hash"] for x in rows if x.get("hash") and x.get("status","ACTIVE")=="ACTIVE"}
+                  if not inv or len(inv)!=int(versions[v].get("fileCount",len(inv))):
+                      raise RuntimeError("Incomplete inventory for "+v)
+                  return inv
+              retained=[live,rollback]
+              reference={v:inventory(v) for v in retained}
+              retained_pairs=set().union(*(set(i.items()) for i in reference.values()))
+              retained_hashes={h for p,h in retained_pairs}
+              configs=[versions[v].get("config") for v in retained]
+              print("KEEP",site_id,json.dumps({"active":live,"rollback":rollback,"activeFiles":len(reference[live]),"rollbackFiles":len(reference[rollback]),"activeAPKPaths":[p for p in reference[live] if p.lower().endswith(".apk")],"activeAudioFiles":sum(p.lower().endswith((".m4a",".mp3")) for p in reference[live])}))
+              for v in sorted(set(versions)-set(retained)):
+                  inv=inventory(v)
+                  differences=sorted(p for p,h in inv.items() if (p,h) not in retained_pairs)
+                  unique_hashes={h for h in inv.values() if h not in retained_hashes}
+                  config_known=versions[v].get("config") is not None and versions[v].get("config") in configs
+                  print("COMPARE",site_id,json.dumps({"version":v,"files":len(inv),"distinctPathsOrHashes":differences,"uniqueHashes":len(unique_hashes),"configPreserved":config_known,"strictlyRedundant":not differences and config_known}))
+              current=get(root+"/channels/live")["release"]["version"]["name"].rsplit("/",1)[-1]
+              if current!=live: raise RuntimeError("Live changed during read-only comparison")
           print("READ-ONLY AUDIT COMPLETE; no versions or releases modified")
           PY

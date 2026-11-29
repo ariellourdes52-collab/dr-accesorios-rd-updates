@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/apple-certificados-emsign-30-noviembre-2026.html",
   "title": "Apple retirará confianza a certificados web",
   "image_sha256": "be9c8020387df0bb1bb81291df03b2228474b576af1f0d430ec501bb6610b396",
   "caption_sha256": "548a52c03276f539a595be8845c2a97cc48e33f40d3f45b086d35ebfa436baa4",
-  "created_at": "2026-11-29T20:09:02.608401+00:00"
+  "created_at": "2026-11-29T20:09:02.608401+00:00",
+  "container_id": "18186586066429315"
 }

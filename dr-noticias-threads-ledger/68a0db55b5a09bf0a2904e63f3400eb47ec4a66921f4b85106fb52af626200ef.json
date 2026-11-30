@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/gta-vi-parche-rockstar-30-noviembre-2026.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "8508aa013138ace55b952dfb991ce36f0b8e1582705b348c0354d4d7b3ae43a8",
   "caption_sha256": "f785ea5de7d539b0522f00623f9513ec40b2a3755d03c140bce9139f4173199a",
   "created_at": "2026-11-30T19:09:51.557198+00:00",
-  "container_id": "18000986976110510"
+  "container_id": "18000986976110510",
+  "threads_media_id": "18224639713343503",
+  "completed_at": "2026-11-30T19:10:02.921984+00:00"
 }

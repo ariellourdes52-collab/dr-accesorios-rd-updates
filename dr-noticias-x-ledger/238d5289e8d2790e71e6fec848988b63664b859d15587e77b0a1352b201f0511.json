@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/apple-music-replay-2026-historial-completo.html",
   "caption_sha256": "8efb1be111c1c0dc77e8029a7629a4079ef95e92a1aeea66b5a1663f149764ad",
   "image_sha256": "09e60b5318e9addd0509b59a7ec5652d9e573c8b00ae864c718e963d29d32113",
-  "created_at": "2026-11-30T21:10:18.050577+00:00"
+  "created_at": "2026-11-30T21:10:18.050577+00:00",
+  "x_post_id": "2127510582446223532",
+  "published_at": "2026-11-30T21:10:24.976515+00:00"
 }

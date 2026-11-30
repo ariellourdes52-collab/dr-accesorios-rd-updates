@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/nvidia-jensen-huang-congreso-chips-ia-noviembre-2026.html",
   "title": "Nvidia afronta escrutinio en Washington",
   "image_sha256": "fab686688cf0a2d8993b72d9438d13dbd15092c0ebf6cc94e6438c6060a688ce",
   "caption_sha256": "d5cbe250011e737856e32cd2a7c85a4ebc582b67cd9ab2b1b5d9ebb293f4f15f",
   "created_at": "2026-11-30T00:09:03.184157+00:00",
-  "container_id": "18186600013429315"
+  "container_id": "18186600013429315",
+  "instagram_media_id": "18139966603709807",
+  "completed_at": "2026-11-30T00:09:13.654832+00:00"
 }

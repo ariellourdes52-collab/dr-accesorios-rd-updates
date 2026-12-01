@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/fairphone-6-android-17-actualizacion-diciembre-2026.html",
   "title": "Fairphone 6 y 6+ reciben Android 17",
   "jpeg_sha256": "ac0a3b6f9f83b6d53c4437c40c86cda2b567ffa44daa0c8278fc07410adefa89",
   "caption_sha256": "596301455771788b8fa95144b8f52dd260c474a8c47aa9b93198275f9e307cdb",
-  "created_at": "2026-12-01T15:09:34.974891+00:00"
+  "created_at": "2026-12-01T15:09:34.974891+00:00",
+  "facebook_media_id": "875159429020764_122146796109183523",
+  "completed_at": "2026-12-01T15:09:40.323018+00:00"
 }

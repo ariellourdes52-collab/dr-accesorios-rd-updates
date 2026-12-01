@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/hela-switch-2-xbox-lanzamiento-diciembre-2026.html",
   "title": "Hela abre diciembre en Switch 2 y Xbox",
   "jpeg_sha256": "200326a356689702c5ca7a0116322eaf37a4aecb04f27c4f7388e34acadd3801",
   "caption_sha256": "a2a241330535e9039f3d8db4e9faa756793da50873f616663c7c6a7cc5dbc3a7",
-  "created_at": "2026-12-01T13:09:56.386076+00:00"
+  "created_at": "2026-12-01T13:09:56.386076+00:00",
+  "container_id": "18001074654110510"
 }

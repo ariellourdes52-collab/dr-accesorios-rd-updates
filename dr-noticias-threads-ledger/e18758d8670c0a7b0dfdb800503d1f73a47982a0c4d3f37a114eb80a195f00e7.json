@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/canada-intrusion-cibernetica-inteligencia-artificial-diciembre-2026.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "59f6c529f5dbc98d3214cb5b0640d91738788d6c8524334a0c6c90e8594738b9",
   "caption_sha256": "60cb80bd6da4c79006ab723cc49fdd9c797d8799b4ece8723116ab532cf8f896",
   "created_at": "2026-12-01T19:09:57.823323+00:00",
-  "container_id": "18001114230110510"
+  "container_id": "18001114230110510",
+  "threads_media_id": "18030573200704318",
+  "completed_at": "2026-12-01T19:10:07.036566+00:00"
 }

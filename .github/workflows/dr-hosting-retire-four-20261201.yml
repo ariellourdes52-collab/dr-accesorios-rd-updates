@@ -1,0 +1,118 @@
+name: DR Hosting retire four audited historical versions (one-time)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dr-hosting-retire-four-20261201.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dr-accesorios-rd-production-release
+  cancel-in-progress: false
+jobs:
+  retire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet google-auth requests
+      - name: Check immutable inventories and retire only explicitly approved IDs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+
+          SITE = "sites/dr-accesorios-rd"
+          BASE = "https://firebasehosting.googleapis.com/v1beta1/"
+          ACTIVE = "b855863e47a80746"
+          ROLLBACK = "7e022f5b7a496dfa"
+          TARGETS = ("98af456a968765a8", "b4ac0294832e9c05", "9f330278b1c4c8ec", "99634391dfe6fdc4")
+          ALLOWED = {"/radar.json", "/radar-seismic-v231.json", "/dr-audio/index.json"}
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          info = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+          require(info["project_id"] == "dr-accesorios-rd", "Wrong Firebase project")
+          creds = service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/firebase.hosting"])
+          session = AuthorizedSession(creds)
+          def get(path, params=None):
+              r = session.get(BASE + path, params=params, timeout=30)
+              r.raise_for_status()
+              return r.json()
+          def pages(path, key):
+              token = None
+              while True:
+                  params = {"pageSize": 100}
+                  if token:
+                      params["pageToken"] = token
+                  data = get(path, params)
+                  yield from data.get(key, [])
+                  token = data.get("nextPageToken")
+                  if not token:
+                      return
+          def vid(version):
+              return version.get("name", "").rsplit("/", 1)[-1]
+          def snapshot():
+              channels = list(pages(SITE+"/channels", "channels"))
+              require(len(channels)==1 and channels[0]["name"].endswith("/live"), "Unexpected channel set")
+              ch = channels[0]
+              require(vid(ch.get("release", {}).get("version", {}))==ACTIVE, "Active release changed")
+              require(ch.get("retainedReleaseCount")==1, "Retention changed")
+              versions = {vid(v):v for v in pages(SITE+"/versions", "versions")}
+              finalized = {k for k,v in versions.items() if v.get("status")=="FINALIZED"}
+              require({ACTIVE,ROLLBACK} <= finalized, "Protected version missing or not finalized")
+              require(finalized <= {ACTIVE,ROLLBACK,*TARGETS}, "Unexpected finalized version")
+              ordered = list(dict.fromkeys(vid(r.get("version",{})) for r in pages(SITE+"/channels/live/releases","releases")))
+              require([v for v in ordered if v in finalized][:2]==[ACTIVE,ROLLBACK], "Recovery order changed")
+              require(all(v in ordered for v in TARGETS), "Target is not a known historical release")
+              require(not any(v.get("status") in ("CREATED","CLONING") for v in versions.values()), "Deployment in progress")
+              return versions
+          def inventory(v, meta):
+              rows = list(pages(SITE+"/versions/"+v+"/files","files"))
+              result = {r["path"]:r["hash"] for r in rows if r.get("hash") and r.get("status","ACTIVE")=="ACTIVE"}
+              require(len(result)==int(meta["fileCount"]) and result, "Incomplete inventory: "+v)
+              return result
+          before = snapshot()
+          keep = {v:inventory(v,before[v]) for v in (ACTIVE,ROLLBACK)}
+          require(len(keep[ACTIVE])==424 and len(keep[ROLLBACK])==422, "Protected file counts changed")
+          require(sum(p.endswith((".mp3",".m4a")) for p in keep[ACTIVE])==395,"Active audio count changed")
+          pairs = set().union(*(set(inv.items()) for inv in keep.values()))
+          candidates = []
+          for v in TARGETS:
+              require(v in before,"Target missing from inventory: "+v)
+              status=before[v]["status"]
+              if status in ("DELETED","EXPIRED"):
+                  print("SKIP",v,status,flush=True)
+                  continue
+              require(status=="FINALIZED","Unexpected target status: "+v)
+              inv=inventory(v,before[v])
+              differences={p for p,h in inv.items() if (p,h) not in pairs}
+              require(differences <= ALLOWED,"Unexpected unique content: "+v)
+              require(before[v].get("config") is not None and any(before[v]["config"]==before[k].get("config") for k in keep),"Unique Hosting config: "+v)
+              print("VERIFIED HISTORICAL",v,"unique paths",sorted(differences),flush=True)
+              candidates.append(v)
+          print("PREFLIGHT COMPLETE",len(candidates),"eligible; no writes yet",flush=True)
+          for v in candidates:
+              current=snapshot()
+              if current[v]["status"] in ("EXPIRED","DELETED"):
+                  print("SKIP",v,current[v]["status"],flush=True)
+                  continue
+              require(current[v]["status"]=="FINALIZED","Candidate changed")
+              require(v not in (ACTIVE,ROLLBACK) and v in TARGETS,"Protected or unapproved ID")
+              require(get(SITE+"/channels/live")["release"]["version"]["name"].endswith("/"+ACTIVE),"Live changed immediately before deletion")
+              r=session.delete(BASE+SITE+"/versions/"+v,timeout=30)
+              r.raise_for_status()
+              print("DELETE ACCEPTED",v,r.status_code,flush=True)
+          after=snapshot()
+          for v in TARGETS:
+              require(after[v]["status"] in ("DELETED","EXPIRED"),"Retirement not confirmed: "+v)
+              print("AFTER",v,after[v]["status"],flush=True)
+          for v in keep:
+              require(inventory(v,after[v])==keep[v],"Protected inventory changed: "+v)
+          print("SUCCESS: exact historical targets retired; active and rollback inventories identical",flush=True)
+          PY

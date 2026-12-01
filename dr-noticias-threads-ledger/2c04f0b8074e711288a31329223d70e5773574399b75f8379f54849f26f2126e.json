@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/nvidia-200000-gpu-israel-infraestructura-ia-2030.html",
   "title": "Nvidia planea más de 200,000 GPU en Israel",
   "jpeg_sha256": "42670dd0f82944c992f4f090b89eaf815a4ed5de13531ab8a4a931b7195265fa",
   "caption_sha256": "30f304d47b0f8a69b765701f4dd7718dbe6d87bf3491bd20c8f1b6acab594272",
-  "created_at": "2026-12-01T01:09:53.885729+00:00"
+  "created_at": "2026-12-01T01:09:53.885729+00:00",
+  "container_id": "18001011072110510"
 }

@@ -1,12 +1,13 @@
 name: DR Audio Hosting storage audit (read-only)
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/workflows/dr-audio-hosting-storage-audit.yml']
 permissions:
   contents: read
 concurrency:
-  group: dr-accesorios-rd-production-release
+  group: dr-hosting-storage-readonly-audit
   cancel-in-progress: false
 jobs:
   audit:
@@ -28,7 +29,7 @@ jobs:
           from google.auth.transport.requests import AuthorizedSession
           info=json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
           project=info["project_id"]
-          creds=service_account.Credentials.from_service_account_info(info,scopes=["https://www.googleapis.com/auth/firebase.hosting"])
+          creds=service_account.Credentials.from_service_account_info(info,scopes=["https://www.googleapis.com/auth/firebase.hosting.readonly"])
           s=AuthorizedSession(creds)
           base="https://firebasehosting.googleapis.com/v1beta1/"
           def get(path,params=None):
@@ -59,15 +60,23 @@ jobs:
               versions=list(pages(root+"/versions","versions"))
               counts=collections.Counter(v.get("status","UNKNOWN") for v in versions)
               sizes=collections.Counter()
+              unknown_sizes=collections.Counter()
               for v in versions:
-                  sizes[v.get("status","UNKNOWN")]+=int(v.get("versionBytes",0))
+                  status=v.get("status","UNKNOWN")
+                  if v.get("versionBytes") is None: unknown_sizes[status]+=1
+                  else: sizes[status]+=int(v["versionBytes"])
+              print("UNKNOWN_SIZE",site_id,json.dumps(dict(unknown_sizes)))
+              for v in sorted(versions,key=lambda x:x.get("createTime",""),reverse=True):
+                  if v.get("status") in ("FINALIZED","CREATED","CLONING","ABANDONED","EXPIRED"):
+                      print("VERSION",json.dumps({"site":site_id,"version":v.get("name"),"status":v.get("status"),"bytes":v.get("versionBytes"),"created":v.get("createTime"),"finalized":v.get("finalizeTime"),"deleted":v.get("deleteTime"),"active":v["name"].rsplit("/",1)[-1] in active}))
               print("SITE",json.dumps({"site":site_id,"versions":dict(counts),"logicalBytesByStatus":dict(sizes),"activeVersions":len(active),"activeLogicalBytes":sum(int(v.get("versionBytes",0)) for v in versions if v["name"].rsplit("/",1)[-1] in active)}))
-              if site_id=="dr-accesorios-rd":
+              if site_id:
                   releases=list(pages(root+"/channels/live/releases","releases"))
-                  print("LIVE_RELEASE_COUNT",len(releases))
+                  print("LIVE_RELEASE_COUNT",site_id,len(releases))
                   for rel in releases[:8]:
                       v=rel.get("version",{})
                       print("RECENT_RELEASE",json.dumps({"release":rel.get("name"),"version":v.get("name"),"status":v.get("status"),"bytes":v.get("versionBytes"),"time":rel.get("releaseTime")}))
+          print("INVENTORY COMPLETE; logical version bytes are not necessarily billed physical bytes",flush=True)
           # Compare immutable inventories; never delete or alter a release.
           for site_id in ("dr-accesorios-rd","dr-accesorios-rd-audio-en"):
               root="sites/"+site_id

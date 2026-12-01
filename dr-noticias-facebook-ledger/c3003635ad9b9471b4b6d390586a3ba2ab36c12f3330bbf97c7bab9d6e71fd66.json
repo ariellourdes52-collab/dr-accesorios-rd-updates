@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/11/hela-switch-2-xbox-lanzamiento-diciembre-2026.html",
   "title": "Hela abre diciembre en Switch 2 y Xbox",
   "jpeg_sha256": "200326a356689702c5ca7a0116322eaf37a4aecb04f27c4f7388e34acadd3801",
   "caption_sha256": "7f27d06057eda6c94397e3964b0a869b84e08d2d7b5eaba7044e857495395121",
-  "created_at": "2026-12-01T13:09:35.983295+00:00"
+  "created_at": "2026-12-01T13:09:35.983295+00:00",
+  "facebook_media_id": "875159429020764_122146787181183523",
+  "completed_at": "2026-12-01T13:09:41.445066+00:00"
 }

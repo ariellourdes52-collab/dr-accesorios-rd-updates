@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/anthropic-retrasa-entrenamiento-modelo-ia-diciembre-2026.html",
   "caption_sha256": "127042c0ce9fb8b79e96ff4804a2bd6a323569194f0848b088392c76fa6f6592",
   "image_sha256": "01ca18366f7d1d023fa4eab50f0995cc4cf830de26b0ab6dd598caf38cf491c5",
-  "created_at": "2026-12-01T23:10:14.603393+00:00"
+  "created_at": "2026-12-01T23:10:14.603393+00:00",
+  "x_post_id": "2127903154427609295",
+  "published_at": "2026-12-01T23:10:21.429201+00:00"
 }

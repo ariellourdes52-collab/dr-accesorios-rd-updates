@@ -173,6 +173,36 @@ jobs:
         shell: bash
         run: |
           echo "date=$(TZ=America/Los_Angeles date -d '5 minutes ago' +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore English Hosting cooldown
+        uses: actions/cache/restore@v4
+        with:
+          path: .dr-audio-english-state/hosting-retry.json
+          key: dr-audio-en-hosting-retry-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dr-audio-en-hosting-retry-
+      - name: Check English Hosting cooldown before generating
+        id: hosting-guard
+        env:
+          EVENT_NAME: '${{ github.event_name }}'
+          SCHEDULER_GUARD: '${{ inputs.scheduler_guard }}'
+        run: |
+          python - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          p = Path(".dr-audio-english-state/hosting-retry.json")
+          deferred = False
+          if p.exists():
+              try:
+                  deferred = float(json.loads(p.read_text())["retryAt"]) > time.time()
+              except (OSError, ValueError, KeyError, TypeError):
+                  deferred = True
+          if os.environ["EVENT_NAME"] == "workflow_dispatch" and os.environ["SCHEDULER_GUARD"] != "true":
+              deferred = False
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("deferred=" + str(deferred).lower() + "\n")
+          if deferred:
+              print("::warning::English Hosting cooldown active; no TTS or deployment.")
+          PY
       - name: Restore independent English quota cooldown
         uses: actions/cache/restore@v4
         with:
@@ -204,6 +234,7 @@ jobs:
           restore-keys: |
             dr-audio-en-translations-
       - name: Generate ONE English narration; Spanish READ ONLY
+        if: steps.hosting-guard.outputs.deferred != 'true'
         env:
           GEMINI_API_KEY_DR_AUDIO_EN: '${{ secrets.GEMINI_API_KEY_DR_AUDIO_EN }}'
           GITHUB_REF: '${{ github.ref }}'
@@ -260,7 +291,9 @@ jobs:
         id: prepared
         shell: bash
         run: |
-          if [[ -s "dr_audio_english_build/dr-audio/index.json" ]]; then
+          if [[ "${{ steps.hosting-guard.outputs.deferred }}" == "true" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [[ -s "dr_audio_english_build/dr-audio/index.json" ]]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -295,6 +328,12 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
         run: python scripts/deploy_dr_audio_english.py dr_audio_english_build
+      - name: Save English Hosting cooldown after quota rejection
+        if: always() && hashFiles('.dr-audio-english-state/hosting-retry.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .dr-audio-english-state/hosting-retry.json
+          key: dr-audio-en-hosting-retry-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Cache unpublished English M4A on failed deploy
         if: ${{ failure() && hashFiles('dr_audio_english_build/dr-audio/*.m4a') != '' }}
         uses: actions/cache/save@v4

@@ -208,6 +208,10 @@ def main():
     expected = dict(old_files)
     expected[SEISMIC_PATH] = digest
 
+    if expected == old_files and config == old.get("config", {}):
+        print("OK: no Hosting changes; skipping redundant version.")
+        return
+
     created = api(
         "POST",
         SITE + "/versions",

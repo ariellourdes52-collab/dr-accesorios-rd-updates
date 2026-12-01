@@ -203,6 +203,10 @@ def main():
 
     require_seismic_preserved(old_files, expected)
 
+    if expected == old_files and config == old.get("config", {}):
+        print("OK: no Hosting changes; skipping redundant version.")
+        return
+
     created = api(
         "POST",
         SITE + "/versions",

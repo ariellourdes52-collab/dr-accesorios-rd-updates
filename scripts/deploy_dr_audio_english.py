@@ -225,7 +225,9 @@ def main() -> None:
     def api(method: str, path: str, **kwargs):
         for attempt in range(4):
             res = session.request(method, BASE + path, timeout=90, **kwargs)
-            if res.status_code in (429, 500, 502, 503, 504) and attempt < 3:
+            # Never repeat non-idempotent version/release creation after a
+            # transient response: a lost response may hide a successful write.
+            if method == "GET" and res.status_code in (429, 500, 502, 503, 504) and attempt < 3:
                 time.sleep(2 * (attempt + 1))
                 continue
             res.raise_for_status()
@@ -306,7 +308,20 @@ def main() -> None:
 
     require(active() == (prior_release, prior_version),
             "English site changed concurrently; abort")
-    version = api("POST", SITE + "/versions", json={"config": config})["name"]
+    try:
+        version = api("POST", SITE + "/versions", json={"config": config})["name"]
+    except requests.HTTPError as error:
+        response = getattr(error, "response", None)
+        if response is not None and response.status_code == 429:
+            # Hosting quota is project-wide. Preserve the English pending
+            # audio and back off independently of the Gemini daily quota.
+            state = Path(".dr-audio-english-state/hosting-retry.json")
+            state.parent.mkdir(parents=True, exist_ok=True)
+            state.write_text(json.dumps({"retryAt": time.time() + 21600}) + "\n",
+                             encoding="utf-8")
+            print("English Hosting 429: defer publishing for six hours; preserve pending audio.",
+                  flush=True)
+        raise
 
     hashes_to_upload = set()
     upload_url = ""

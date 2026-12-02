@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/aws-openai-reinvent-2026-alianza-empresarial.html",
   "title": "AWS y OpenAI amplían su alianza empresarial",
   "jpeg_sha256": "bd77c59ad05aa621eeeef80cb3243cde9b4ead2f82061aeed5590f9f1f4337dd",
   "caption_sha256": "f5882b10ef8dbf1461d2ffed31fc0d79e9c94b3537fdb70f6dbccba1dd31de98",
-  "created_at": "2026-12-02T23:08:43.966207+00:00"
+  "created_at": "2026-12-02T23:08:43.966207+00:00",
+  "facebook_media_id": "875159429020764_122146918419183523",
+  "completed_at": "2026-12-02T23:08:48.946540+00:00"
 }

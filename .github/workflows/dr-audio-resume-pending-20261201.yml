@@ -1,0 +1,143 @@
+name: DR Audio resume cached publication (one-time)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dr-audio-resume-pending-20261201.yml']
+permissions:
+  contents: read
+jobs:
+  spanish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dr-accesorios-rd-production-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet google-auth requests
+      - name: Restore only existing Spanish pending files
+        uses: actions/cache/restore@v4
+        with:
+          path: dr_audio_build/dr-audio
+          key: dr-audio-pending-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dr-audio-pending-
+      - name: Validate pending catalog against current live audio; no new generation
+        env:
+          FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
+        run: |
+          python - <<'PY'
+          import json, os, time, gzip, hashlib
+          from pathlib import Path
+          import requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          d=Path("dr_audio_build/dr-audio")
+          assert (d/"index.json").is_file() and any(d.glob("*.m4a")), "No cached Spanish audio"
+          current=requests.get("https://dr-accesorios-rd.web.app/dr-audio/index.json",params={"verify":time.time_ns()},timeout=30)
+          current.raise_for_status()
+          live=current.json()
+          pending=json.loads((d/"index.json").read_text())
+          def refs(idx):
+              return {e[k] for e in idx["entries"] for k in ("audioPath","audioFemalePath","audioMalePath") if isinstance(e.get(k),str) and e[k].startswith("/dr-audio/") and e[k].endswith(".m4a")}
+          assert refs(live)<=refs(pending), "Cached catalog would drop existing audio"
+          info=json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+          assert info["project_id"]=="dr-accesorios-rd"
+          s=AuthorizedSession(service_account.Credentials.from_service_account_info(info,scopes=["https://www.googleapis.com/auth/firebase.hosting.readonly"]))
+          base="https://firebasehosting.googleapis.com/v1beta1/sites/dr-accesorios-rd"
+          def get(url,params=None):
+              r=s.get(url,params=params,timeout=30); r.raise_for_status(); return r.json()
+          ch=get(base+"/channels/live")
+          v=ch["release"]["version"]["name"].rsplit("/",1)[-1]
+          assert v=="b855863e47a80746", "Live Spanish version changed; abort cached replay"
+          inv={}
+          token=None
+          while True:
+              params={"pageSize":1000,"status":"ACTIVE"}
+              if token: params["pageToken"]=token
+              page=get(base+"/versions/"+v+"/files",params)
+              inv.update({x["path"]:x["hash"] for x in page.get("files",[])})
+              token=page.get("nextPageToken")
+              if not token: break
+          assert len(inv)==424, "Unexpected live inventory"
+          for p,h in inv.items():
+              if p.startswith("/dr-audio/") and p!="/dr-audio/index.json":
+                  assert p in refs(pending), "Cached publish would remove "+p
+                  local=d/Path(p).name
+                  if local.is_file(): assert hashlib.sha256(gzip.compress(local.read_bytes(),mtime=0)).hexdigest()==h, "Cached audio would overwrite "+p
+          (d/".hosting-create-version-retry.json").unlink(missing_ok=True)
+          print("SAFE Spanish cached replay; all current audio paths preserved; no TTS")
+          PY
+      - name: Publish Spanish cache once using existing deploy
+        env:
+          FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
+        run: python scripts/deploy_shared_dr_audio.py dr_audio_build
+      - name: Save pending state or cleared Spanish cooldown
+        if: always() && hashFiles('dr_audio_build/dr-audio/*.m4a') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: dr_audio_build/dr-audio
+          key: dr-audio-pending-${{ github.run_id }}-${{ github.run_attempt }}
+  english:
+    needs: spanish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dr-audio-english-independent-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet google-genai google-auth requests beautifulsoup4 httpx
+      - name: Restore only existing English pending files
+        uses: actions/cache/restore@v4
+        with:
+          path: dr_audio_english_build/dr-audio
+          key: dr-audio-english-pending-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dr-audio-english-pending-
+      - name: Validate exact cached English candidate without TTS
+        env:
+          FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
+        run: |
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          d=Path("dr_audio_english_build/dr-audio")
+          assert (d/"index.json").is_file() and any(d.glob("*.m4a")), "No cached English audio"
+          info=json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+          assert info["project_id"]=="dr-accesorios-rd"
+          s=AuthorizedSession(service_account.Credentials.from_service_account_info(info,scopes=["https://www.googleapis.com/auth/firebase.hosting.readonly"]))
+          r=s.get("https://firebasehosting.googleapis.com/v1beta1/sites/dr-accesorios-rd-audio-en/channels/live",timeout=30)
+          r.raise_for_status()
+          assert r.json()["release"]["version"]["name"].endswith("/751a0e96a0c4120f"), "Live English version changed"
+          print("SAFE English cached replay; no TTS")
+          PY
+      - name: Publish English cache once using existing deploy
+        env:
+          FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
+        run: python scripts/deploy_dr_audio_english.py dr_audio_english_build
+      - name: Record successful English Hosting recovery
+        if: success()
+        run: |
+          mkdir -p .dr-audio-english-state
+          echo '{"retryAt":0}' > .dr-audio-english-state/hosting-retry.json
+      - name: Save English Hosting cooldown state
+        if: always() && hashFiles('.dr-audio-english-state/hosting-retry.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .dr-audio-english-state/hosting-retry.json
+          key: dr-audio-en-hosting-retry-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Preserve English unpublished audio on failure
+        if: failure() && hashFiles('dr_audio_english_build/dr-audio/*.m4a') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: dr_audio_english_build/dr-audio
+          key: dr-audio-english-pending-${{ github.run_id }}-${{ github.run_attempt }}

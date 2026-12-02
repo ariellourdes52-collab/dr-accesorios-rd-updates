@@ -11,8 +11,8 @@ en GitHub Actions Secrets; no se copian a Cloudflare.
 
 ## Arquitectura y horario
 
-- **Cloudflare Cron Trigger**: `8 13-23,0-2 * * *` (UTC). Entre las 09:08 y las
-  22:08 de República Dominicana, una ejecución cada hora, 14 al día.
+- **Cloudflare Cron Trigger**: `8 12-23,0-2 * * *` (UTC). Entre las 08:08 y las
+  22:08 de República Dominicana, una ejecución cada hora, 15 al día.
 - **Cloudflare Worker**: una sola petición HTTPS al endpoint oficial de GitHub
   `POST /repos/ariellourdes52-collab/dr-accesorios-rd-updates/actions/workflows/dr-noticias-railway-dispatch.yml/dispatches`,
   cuerpo fijo `{"ref":"main"}`. Nunca hace POST a Facebook, Instagram o Threads.
@@ -22,7 +22,7 @@ en GitHub Actions Secrets; no se copian a Cloudflare.
 - **Sin endpoint HTTP público**: solo existe el handler `scheduled`.
 - **Sin reintentos automáticos del Worker**: una respuesta incierta queda en
   Cloudflare como error; GitHub conserva su propia deduplicación.
-- Los cron originales de GitHub **NO se modifican**; son respaldo hasta validar
+- Los cron originales de GitHub conservan su cadencia y cierre; su inicio se adelanta una hora; son respaldo hasta validar
   Cloudflare. Cuando se valide y se desee ahorrar minutos en GitHub, estudiar
   reducir su frecuencia sin perder respaldo.
 
@@ -92,7 +92,7 @@ No requieren tokens ni redes y no publican contenido.
 
 La documentación de Workers Free (octubre 2026) indica 100,000
 solicitudes/día, CPU 10 ms por invocación y cinco Cron Triggers por cuenta.
-Este esquema usa **~14 invocaciones/día** (unas 420 al mes) y una subpetición
+Este esquema usa **~15 invocaciones/día** (unas 450 al mes) y una subpetición
 a GitHub por invocación habilitada. No crea ninguna carga de Railway ni otro
 proyecto. Cloudflare y GitHub pueden retrasar o perder ejecuciones; el cron de
 GitHub original puede servir de respaldo.
@@ -109,5 +109,5 @@ Secrets: https://developers.cloudflare.com/workers/configuration/secrets/
 - Fallos del API GitHub no se reintentan automáticamente: los logs solo
   incluyen código HTTP, nunca cabeceras ni cuerpo del error.
 - No modificar DR Radar, DR Audio, DR Agenda, Android o Blogger.
-- Los cron existentes permanecen hasta verificar la cadena completa y revisar
+- Los cron existentes permanecen como respaldo hasta verificar la cadena completa y revisar
   el costo de minutos GitHub Actions.

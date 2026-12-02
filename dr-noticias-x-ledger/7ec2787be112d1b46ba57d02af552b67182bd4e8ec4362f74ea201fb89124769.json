@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/android-december-drop-2026-tap-to-share.html",
   "caption_sha256": "0e0251e11d1632359c54ffd0300d3a078306f713ef23f2d8eb7f334e0c218b7c",
   "image_sha256": "ef903790e3d7a8790b2997268aad5e729e314130f4ffa3e03464de787e29b877",
-  "created_at": "2026-12-02T15:09:32.681586+00:00"
+  "created_at": "2026-12-02T15:09:32.681586+00:00",
+  "x_post_id": "2128144574657052976",
+  "published_at": "2026-12-02T15:09:40.505282+00:00"
 }

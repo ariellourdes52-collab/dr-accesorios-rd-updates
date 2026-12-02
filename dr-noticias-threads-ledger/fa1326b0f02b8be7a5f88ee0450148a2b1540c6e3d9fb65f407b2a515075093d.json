@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/android-december-drop-2026-tap-to-share.html",
   "title": "Android estrena nuevas funciones en diciembre",
   "jpeg_sha256": "ef903790e3d7a8790b2997268aad5e729e314130f4ffa3e03464de787e29b877",
   "caption_sha256": "abee4a0f943e14fbd6f5d183527870bc494d1d775a2c7a8fb8a6368c5cb20448",
-  "created_at": "2026-12-02T15:09:13.114314+00:00"
+  "created_at": "2026-12-02T15:09:13.114314+00:00",
+  "container_id": "18001210557110510"
 }

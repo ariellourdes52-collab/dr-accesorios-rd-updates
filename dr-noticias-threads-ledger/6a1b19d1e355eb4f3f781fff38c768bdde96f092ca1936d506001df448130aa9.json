@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/dragon-ball-sparking-zero-tower-of-power-parche-diciembre.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "b671d48e458f0c169c49e8ef73c72d70531e879c19bfc2694e3232c8d4f2c0cd",
   "caption_sha256": "75668a964149b88556ac135f0610f1d6027fd19be34cdbbd4027fd49268bfefe",
   "created_at": "2026-12-02T12:09:05.458079+00:00",
-  "container_id": "18001191474110510"
+  "container_id": "18001191474110510",
+  "threads_media_id": "17957766753311692",
+  "completed_at": "2026-12-02T12:09:21.701315+00:00"
 }

@@ -3,8 +3,8 @@ run-name: DR Noticias Tech - Facebook ${{ github.event_name == 'schedule' && 'no
 
 on:
   schedule:
-    # RD UTC-4, desde 09:38 hasta 22:38 (GitHub schedule puede retrasarse)
-    - cron: '38 13-23,0-2 * * *'
+    # RD UTC-4, desde 08:38 hasta 22:38 (GitHub schedule puede retrasarse)
+    - cron: '38 12-23,0-2 * * *'
   workflow_dispatch:
   pull_request:
     paths:

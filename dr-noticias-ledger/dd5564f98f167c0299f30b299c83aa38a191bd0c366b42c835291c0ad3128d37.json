@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/reino-unido-dromos-ia-vulnerabilidades-gobierno.html",
   "title": "IA detecta más de 1,300 fallos en Reino Unido",
   "image_sha256": "c32feb88c22048d836054b054a754f3f515cdb8dfa70c9bcaf2bc20d190943b1",
   "caption_sha256": "60896e993f30fe2a74343006ebe26b366b4e30fa3c240e30ea2ef3268156d860",
   "created_at": "2026-12-02T19:08:29.909162+00:00",
-  "container_id": "18186836425429315"
+  "container_id": "18186836425429315",
+  "instagram_media_id": "18149422753585484",
+  "completed_at": "2026-12-02T19:08:40.148177+00:00"
 }

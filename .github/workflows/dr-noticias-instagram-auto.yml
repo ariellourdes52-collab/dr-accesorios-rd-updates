@@ -3,8 +3,8 @@ run-name: DR Noticias Tech - ${{ github.event_name == 'schedule' && 'comprobar n
 
 on:
   schedule:
-    # Republica Dominicana UTC-4: cada hora desde 08:23 hasta 22:23, con margen contra retrasos GitHub
-    - cron: '23 12-23,0-2 * * *'
+    # Republica Dominicana UTC-4: cada hora desde 07:23 hasta 22:23, con margen contra retrasos GitHub
+    - cron: '23 11-23,0-2 * * *'
   workflow_dispatch:
   pull_request:
     paths:

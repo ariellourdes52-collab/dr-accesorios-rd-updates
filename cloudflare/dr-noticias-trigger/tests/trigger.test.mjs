@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runScheduled } from "../src/index.mjs";
 
-const cron = "8 12-23,0-2 * * *";
+const cron = "8 11-23,0-2 * * *";
 const now = Date.UTC(2026, 9, 13, 0, 8); // 20:08 República Dominicana, 12/10
 const event = {cron, scheduledTime: now};
 const secret = "github_pat_SECURE_PRIVATE_SECRET_TEST_12345678901234567890";
@@ -19,7 +19,7 @@ test("rechaza un cron distinto u hora no programada", async () => {
   for (const controller of [
     {cron: "0 * * * *", scheduledTime: now},
     {cron, scheduledTime: Date.UTC(2026, 9, 12, 4, 8)},
-    {cron, scheduledTime: Date.UTC(2026, 9, 13, 11, 8)}, // 07:08 RD
+    {cron, scheduledTime: Date.UTC(2026, 9, 13, 10, 8)}, // 06:08 RD
     {cron, scheduledTime: Date.UTC(2026, 9, 13, 0, 9)},
     {cron, scheduledTime: NaN}
   ]) {
@@ -27,8 +27,8 @@ test("rechaza un cron distinto u hora no programada", async () => {
   }
 });
 
-test("acepta 08:08 RD, 09:08 RD y el cierre original 22:08 RD", async () => {
-  for (const hour of [12, 13, 2]) {
+test("acepta 07:08 RD, 08:08 RD, 09:08 RD y el cierre original 22:08 RD", async () => {
+  for (const hour of [11, 12, 13, 2]) {
     const scheduledTime = Date.UTC(2026, 9, 13, hour, 8);
     let calls = 0;
     assert.equal(await runScheduled({cron, scheduledTime}, active, async () => {

@@ -3,10 +3,10 @@ main = "src/index.mjs"
 compatibility_date = "2026-10-12"
 workers_dev = false
 
-# 08:08–22:08 hora de República Dominicana (UTC-4 fijo).
-# Sólo 15 invocaciones/día. Es un disparador; GitHub realiza el trabajo.
+# 07:08–22:08 hora de República Dominicana (UTC-4 fijo).
+# Sólo 16 invocaciones/día. Es un disparador; GitHub realiza el trabajo.
 [triggers]
-crons = ["8 12-23,0-2 * * *"]
+crons = ["8 11-23,0-2 * * *"]
 
 # Activación explícita. NO habilitar hasta validar el secreto en Cloudflare.
 [vars]
@@ -17,7 +17,7 @@ DR_NOTICIAS_CF_ENABLED = "true"
 DR_NOTICIAS_CF_ENABLED = "false"
 
 # Registrar las ejecuciones programadas, errores y resultados sin registrar secretos.
-# Workers Logs Free: volumen mínimo (15 invocaciones/día).
+# Workers Logs Free: volumen mínimo (16 invocaciones/día).
 [observability]
 enabled = true
 

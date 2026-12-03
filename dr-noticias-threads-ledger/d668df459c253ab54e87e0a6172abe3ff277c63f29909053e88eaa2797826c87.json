@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/xenoblade-chronicles-3-switch-2-edition.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "d15238e0281c774c7fc5dd24c2c7807a407af42d910b00f29e533da3b5d44d0b",
   "caption_sha256": "5b5cbfbf8b40c4945cede971bab21ae9b7e157779399e185eb7f30d1704e74bf",
   "created_at": "2026-12-03T12:09:00.511192+00:00",
-  "container_id": "18001389999110510"
+  "container_id": "18001389999110510",
+  "threads_media_id": "18153944737562260",
+  "completed_at": "2026-12-03T12:09:10.420204+00:00"
 }

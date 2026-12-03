@@ -27,6 +27,18 @@ def preview(event, now_ms):
     mag, lat, lon = (event[k] for k in ("magnitudeEstimate", "latitude", "longitude"))
     if any(type(v) not in (int, float) or not math.isfinite(v) for v in (mag, lat, lon)):
         raise ValueError("Invalid estimates")
+    calibration = event.get("magnitudeCalibration")
+    if (not isinstance(calibration, dict)
+            or calibration.get("version") != "R44-station-distance-shadow-v1"
+            or calibration.get("publicAlertAuthorized") is not False):
+        raise ValueError("Corrected R44 calibration required")
+    raw, corrected, gate = (calibration.get(k) for k in
+                            ("original", "corrected", "gateEstimate"))
+    if any(type(v) not in (int, float) or not math.isfinite(v)
+           for v in (raw, corrected, gate)):
+        raise ValueError("Invalid calibrated magnitude")
+    if gate != min(raw, corrected) or mag != gate:
+        raise ValueError("Uncorrected or inconsistent magnitude blocked")
     t, decision = event["eventTimeMs"], event["decisionTimeMs"]
     if (type(t) is not int or type(decision) is not int or not
             (0 < t <= decision <= now_ms and now_ms - t <= 180000)):

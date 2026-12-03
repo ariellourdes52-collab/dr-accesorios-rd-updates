@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/django-parches-seguridad-diciembre-2026.html",
   "title": "Django corrige siete fallos de seguridad",
   "image_sha256": "11c453c0055864e0c8195931f30b4769c03075059c7f391bec87c214ee40564f",
   "caption_sha256": "71e325478296e81a4682a325799000c8d523adff50e2ea92343a537cbb27c2c5",
-  "created_at": "2026-12-03T19:08:20.345896+00:00"
+  "created_at": "2026-12-03T19:08:20.345896+00:00",
+  "container_id": "18186912598429315"
 }

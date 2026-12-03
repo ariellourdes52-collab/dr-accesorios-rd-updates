@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/openai-dots-chatgpt-plus-expansion.html",
   "title": "OpenAI amplía Dots a ChatGPT Plus",
   "image_sha256": "164ceb87fce78a4bf965d469e564f3142c003ff8ca48e51c322d7ca12f911ecd",
   "caption_sha256": "c1a05b9eacb4077aa0af22373b96470fd767339e90fbb75d5d9c120aff632975",
-  "created_at": "2026-12-03T23:08:22.348517+00:00"
+  "created_at": "2026-12-03T23:08:22.348517+00:00",
+  "container_id": "18186923215429315"
 }

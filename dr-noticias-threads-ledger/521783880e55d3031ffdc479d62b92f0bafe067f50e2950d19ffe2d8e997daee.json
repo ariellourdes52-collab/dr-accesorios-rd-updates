@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/django-parches-seguridad-diciembre-2026.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "11c453c0055864e0c8195931f30b4769c03075059c7f391bec87c214ee40564f",
   "caption_sha256": "d80126245fec280fa0ce10b8a08530d5b09ad1b649952bb41e7a13b75859ca29",
   "created_at": "2026-12-03T19:09:07.530186+00:00",
-  "container_id": "18001458366110510"
+  "container_id": "18001458366110510",
+  "threads_media_id": "18354888799265265",
+  "completed_at": "2026-12-03T19:09:18.682612+00:00"
 }

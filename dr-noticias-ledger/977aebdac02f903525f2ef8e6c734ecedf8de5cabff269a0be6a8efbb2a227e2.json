@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/huawei-pura-x-max-lanzamiento-global-diciembre.html",
   "title": "Huawei Pura X Max: estreno global el día 10",
   "image_sha256": "a65a8aa20d1b8f8b06803c4bd872a36f0135f2f9346d4b35f2c625628508b82d",
   "caption_sha256": "4e34c9297828d2eeea8b51dc28a3683f1bd118753d9221b03b5e3fd91dc8295b",
   "created_at": "2026-12-03T15:08:26.963801+00:00",
-  "container_id": "18186895258429315"
+  "container_id": "18186895258429315",
+  "instagram_media_id": "18124964794947199",
+  "completed_at": "2026-12-03T15:08:36.698841+00:00"
 }

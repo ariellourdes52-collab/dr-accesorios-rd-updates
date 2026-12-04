@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/moviles-precios-2027-crisis-memoria-idc.html",
   "title": "Los móviles podrían encarecerse en 2027",
   "jpeg_sha256": "f4f800865ee434caf95105f729efafceb78d24be96c02b79ddf90884ff652b2d",
   "caption_sha256": "5e0bd17730fa997d1ab409349f44787826bef64f2b38d68baa125fcbbe56504f",
-  "created_at": "2026-12-04T15:08:57.076060+00:00"
+  "created_at": "2026-12-04T15:08:57.076060+00:00",
+  "facebook_media_id": "875159429020764_122147082195183523",
+  "completed_at": "2026-12-04T15:09:02.254410+00:00"
 }

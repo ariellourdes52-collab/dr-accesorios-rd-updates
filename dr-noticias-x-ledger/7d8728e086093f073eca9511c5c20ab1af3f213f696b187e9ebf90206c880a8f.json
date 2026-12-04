@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/cifrado-poscuantico-alerta-nsa-tecnologicas.html",
   "caption_sha256": "2b04682f7d67518479fa63528e76cec115444553df530563d545d46dbd6d9e5b",
   "image_sha256": "7da9ad77c102942f78ddfb46aadc5c80606166f260b528e338c0e37f5908429c",
-  "created_at": "2026-12-04T19:09:36.854661+00:00"
+  "created_at": "2026-12-04T19:09:36.854661+00:00",
+  "x_post_id": "2128929760692887854",
+  "published_at": "2026-12-04T19:09:43.416722+00:00"
 }

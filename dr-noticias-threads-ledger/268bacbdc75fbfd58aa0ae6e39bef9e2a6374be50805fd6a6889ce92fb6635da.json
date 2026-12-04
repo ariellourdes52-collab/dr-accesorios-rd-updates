@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/playstation-record-guinness-consolas.html",
   "title": "PlayStation renueva su récord Guinness",
   "jpeg_sha256": "a80d9ed1e5dacf5c64130bff2c2f01277995b7f8437af687aa2daf40f3ebbbd5",
   "caption_sha256": "0441b88718ece340569a90033495d73acc70c33fc78f4020025ae61ea6512918",
-  "created_at": "2026-12-04T12:09:01.870414+00:00"
+  "created_at": "2026-12-04T12:09:01.870414+00:00",
+  "container_id": "18001645038110510"
 }

@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/nvidia-senado-control-exportacion-chips.html",
   "caption_sha256": "fba7e3ced4b8c772622df9b9783c3e06316875772c7f49b3f4732e8688d605ba",
   "image_sha256": "babfe0cf1bda58df1e1cfb21b100d62f86ffc1d180200487b26258e2d8c629b0",
-  "created_at": "2026-12-04T23:09:33.637627+00:00"
+  "created_at": "2026-12-04T23:09:33.637627+00:00",
+  "x_post_id": "2128990143243825393",
+  "published_at": "2026-12-04T23:09:39.743684+00:00"
 }

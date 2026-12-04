@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/playstation-record-guinness-consolas.html",
   "caption_sha256": "6ebcf5398c0f16cde55585fd83251c0db027a7c6a59359afeeee1f1dca55b9c7",
   "image_sha256": "a80d9ed1e5dacf5c64130bff2c2f01277995b7f8437af687aa2daf40f3ebbbd5",
-  "created_at": "2026-12-04T12:09:28.883845+00:00"
+  "created_at": "2026-12-04T12:09:28.883845+00:00",
+  "x_post_id": "2128824023606055225",
+  "published_at": "2026-12-04T12:09:33.734233+00:00"
 }

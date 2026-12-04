@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/cifrado-poscuantico-alerta-nsa-tecnologicas.html",
   "title": "Urgen migrar al cifrado poscuántico",
   "image_sha256": "7da9ad77c102942f78ddfb46aadc5c80606166f260b528e338c0e37f5908429c",
   "caption_sha256": "183ccef5cb9eadb7f895a48617fede881c5a9254c9eb79de862e5810023162bf",
   "created_at": "2026-12-04T19:08:23.790923+00:00",
-  "container_id": "18186987244429315"
+  "container_id": "18186987244429315",
+  "instagram_media_id": "18128836225686721",
+  "completed_at": "2026-12-04T19:08:35.591131+00:00"
 }

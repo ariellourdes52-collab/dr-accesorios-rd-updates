@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/moviles-precios-2027-crisis-memoria-idc.html",
   "caption_sha256": "115aff8b720d4db65e0152878b0ad0f5af83a3f1edaa43354d917e4db88cd820",
   "image_sha256": "f4f800865ee434caf95105f729efafceb78d24be96c02b79ddf90884ff652b2d",
-  "created_at": "2026-12-04T15:09:39.788277+00:00"
+  "created_at": "2026-12-04T15:09:39.788277+00:00",
+  "x_post_id": "2128869377961496874",
+  "published_at": "2026-12-04T15:09:47.068044+00:00"
 }

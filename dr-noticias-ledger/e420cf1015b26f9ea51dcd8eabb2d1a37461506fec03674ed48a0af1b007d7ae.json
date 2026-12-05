@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/xiaomi-18-doble-camara-leica-200-mp.html",
   "title": "Xiaomi 18 apuesta por dos cámaras de 200 MP",
   "image_sha256": "8ad1acb47289b3998b47d71be63bb6621e9c6ebaa95fc794dc64cbe36976145e",
   "caption_sha256": "8d0d7bf139db6a418c9cb5070b17aed8f793c4f1d481fa990559c4168d03687c",
-  "created_at": "2026-12-05T15:08:21.875476+00:00"
+  "created_at": "2026-12-05T15:08:21.875476+00:00",
+  "container_id": "18187046737429315"
 }

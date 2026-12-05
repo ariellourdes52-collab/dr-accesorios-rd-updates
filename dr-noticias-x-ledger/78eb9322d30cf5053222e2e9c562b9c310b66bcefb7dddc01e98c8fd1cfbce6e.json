@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/monster-hunter-wilds-switch-2-lanzamiento.html",
   "caption_sha256": "60b41790efe489dced835412a9e55b6beccb7f7feb5787b5ac78851c1feac91b",
   "image_sha256": "ad3b61274eec8f20057f0942c9e53c7821919c0e33ab848ce986d0b2334c63e1",
-  "created_at": "2026-12-05T12:09:19.662159+00:00"
+  "created_at": "2026-12-05T12:09:19.662159+00:00",
+  "x_post_id": "2129186377572966908",
+  "published_at": "2026-12-05T12:09:25.707713+00:00"
 }

@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/anthropic-nasdaq-100-diciembre-2026.html",
   "title": "Anthropic entrará al Nasdaq-100",
   "image_sha256": "1ed0f5e25830acd3c28c3f1ca4e34d745aa9553e8b12b0d10e11397e80ac7775",
   "caption_sha256": "49feafff5aca50b6e512814d5d66b82d9c0c11ad99b9d9620d2dea6be658de3f",
   "created_at": "2026-12-05T23:08:23.866653+00:00",
-  "container_id": "18187076998429315"
+  "container_id": "18187076998429315",
+  "instagram_media_id": "17978320605155648",
+  "completed_at": "2026-12-05T23:08:36.045516+00:00"
 }

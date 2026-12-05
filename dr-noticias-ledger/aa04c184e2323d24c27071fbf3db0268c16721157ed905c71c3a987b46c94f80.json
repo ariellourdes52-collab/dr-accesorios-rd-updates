@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/monster-hunter-wilds-switch-2-lanzamiento.html",
   "title": "Monster Hunter Wilds llega a Switch 2",
   "image_sha256": "ad3b61274eec8f20057f0942c9e53c7821919c0e33ab848ce986d0b2334c63e1",
   "caption_sha256": "b02436872cc3b82291f750395e92d8fa652247c5db68e3606c9a1bf2a6650aeb",
   "created_at": "2026-12-05T12:08:18.465790+00:00",
-  "container_id": "18187035730429315"
+  "container_id": "18187035730429315",
+  "instagram_media_id": "18104874611429418",
+  "completed_at": "2026-12-05T12:08:27.204855+00:00"
 }

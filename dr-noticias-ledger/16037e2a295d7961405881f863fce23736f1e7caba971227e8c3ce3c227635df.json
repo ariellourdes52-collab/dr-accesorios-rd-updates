@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/doordash-brecha-datos-ia-seguridad.html",
   "title": "DoorDash revela una brecha asistida por IA",
   "image_sha256": "2d8db26aa762558547d721d88cf304a1e6dd6dbbf04c4a849c2c1c560c250ef3",
   "caption_sha256": "be5846b5483c7316daebba7f62ec05ff87048a72e2698e19a99626dfd7b725c5",
   "created_at": "2026-12-05T19:08:23.562390+00:00",
-  "container_id": "18187064236429315"
+  "container_id": "18187064236429315",
+  "instagram_media_id": "18148321351613147",
+  "completed_at": "2026-12-05T19:08:35.092145+00:00"
 }

@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/power-rangers-battle-for-the-grid-cierre-servidores.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "f41a2773214c6d426e3e40984a9d8f3e2e0fb0e01ea7fde71b8ae9b451815265",
   "caption_sha256": "d71bc01e1cd59f3a9577a7e12e08f111be901efc3c2c600f8e2717df6885e9b7",
   "created_at": "2026-12-07T12:09:05.049528+00:00",
-  "container_id": "18002411526110510"
+  "container_id": "18002411526110510",
+  "threads_media_id": "18079894988586736",
+  "completed_at": "2026-12-07T12:09:14.303783+00:00"
 }

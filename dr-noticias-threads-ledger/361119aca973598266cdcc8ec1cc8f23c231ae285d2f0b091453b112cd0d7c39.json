@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/mixpanel-brecha-seguridad-diciembre-2026.html",
   "title": "Mixpanel confirma una nueva brecha",
   "jpeg_sha256": "8c0072f2b230cf30aeef13f04f978178903c0fc4f3c5b2707f68ebf453c29d06",
   "caption_sha256": "a5b9ea8e52cfef32ed2bad4df18c417f3c72861ef26b0bdd5ebb941400264c9a",
-  "created_at": "2026-12-07T19:09:20.335745+00:00"
+  "created_at": "2026-12-07T19:09:20.335745+00:00",
+  "container_id": "18002491089110510"
 }

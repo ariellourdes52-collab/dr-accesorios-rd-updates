@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/youtube-musica-ia-pagos-suscripcion-voces.html",
   "title": "YouTube limita pagos a música creada por IA",
   "jpeg_sha256": "76bea5467a6ac4d45917fd7cec97ecf475194aa080a1bebb80b5ee22eae9fe04",
   "caption_sha256": "edb2ae45e3ad5fdfd32819d267af1c67ee89eb0b2dcbbd1a99f05ea0e5a9c0b9",
-  "created_at": "2026-12-07T23:08:48.200409+00:00"
+  "created_at": "2026-12-07T23:08:48.200409+00:00",
+  "facebook_media_id": "875159429020764_122147393283183523",
+  "completed_at": "2026-12-07T23:08:53.891703+00:00"
 }

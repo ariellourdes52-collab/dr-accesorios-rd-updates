@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/android-18-beta-1-google-novedades.html",
   "caption_sha256": "a17fc2f2529aa755b66bfa74a3cea44668819e8b260566bb929add2568f2435e",
   "image_sha256": "da8fa810065b41d02b33e8ee0ef2696463d17429c84afedf8483dd6f0166d265",
-  "created_at": "2026-12-07T15:09:32.530202+00:00"
+  "created_at": "2026-12-07T15:09:32.530202+00:00",
+  "x_post_id": "2129956508435701999",
+  "published_at": "2026-12-07T15:09:39.218861+00:00"
 }

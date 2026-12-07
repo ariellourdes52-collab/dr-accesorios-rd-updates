@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/power-rangers-battle-for-the-grid-cierre-servidores.html",
   "title": "Power Rangers abandona las tiendas digitales",
   "image_sha256": "f41a2773214c6d426e3e40984a9d8f3e2e0fb0e01ea7fde71b8ae9b451815265",
   "caption_sha256": "c011c39ee8c7619684c5705db46177b6ed7f67fc97418bf9c50295f475fe6f36",
-  "created_at": "2026-12-07T12:08:17.605612+00:00"
+  "created_at": "2026-12-07T12:08:17.605612+00:00",
+  "container_id": "18187192843429315"
 }

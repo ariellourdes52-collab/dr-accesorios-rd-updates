@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/youtube-musica-ia-pagos-suscripcion-voces.html",
   "caption_sha256": "538cd4192beaa02056a08937b35d254f5329373127966252edc23f71388bcf4f",
   "image_sha256": "76bea5467a6ac4d45917fd7cec97ecf475194aa080a1bebb80b5ee22eae9fe04",
-  "created_at": "2026-12-07T23:09:32.869563+00:00"
+  "created_at": "2026-12-07T23:09:32.869563+00:00",
+  "x_post_id": "2130077308044083593",
+  "published_at": "2026-12-07T23:09:40.056554+00:00"
 }

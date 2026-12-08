@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/path-of-exile-2-gratis-11-diciembre-2026.html",
   "title": "Path of Exile 2 será gratis el 11 de diciembre",
   "jpeg_sha256": "d3919cd057cf8e030e18f0f4cd03cf6a8334936796c0e773c2a67aa8c07133c5",
   "caption_sha256": "bfb7da2cb4fbda1a68b6f665ef0927bb5ec3d4a1e6667270ff581a58f6baefca",
-  "created_at": "2026-12-08T12:08:49.528544+00:00"
+  "created_at": "2026-12-08T12:08:49.528544+00:00",
+  "facebook_media_id": "875159429020764_122147438037183523",
+  "completed_at": "2026-12-08T12:08:55.704680+00:00"
 }

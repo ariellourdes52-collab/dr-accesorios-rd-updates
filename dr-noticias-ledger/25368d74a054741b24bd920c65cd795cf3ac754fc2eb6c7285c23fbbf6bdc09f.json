@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/oneplus-12r-android-17-coloros-17-actualizacion.html",
   "title": "OnePlus 12R adelanta su llegada a Android 17",
   "image_sha256": "39ef98d9fe3f323d8acfd964296ef1e3c3f2d0135d3a5584b36b0170a2a97a81",
   "caption_sha256": "10953e33064497610a1edfc8a8bc4f640edbe88ed9ec64f9b9f40d33891fdfd5",
   "created_at": "2026-12-09T15:08:20.968994+00:00",
-  "container_id": "18187375531429315"
+  "container_id": "18187375531429315",
+  "instagram_media_id": "18121757663588192",
+  "completed_at": "2026-12-09T15:08:32.616648+00:00"
 }

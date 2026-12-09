@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/gta-vi-samsung-smart-tv-sin-consola-xbox-cloud.html",
   "title": "GTA VI llega a televisores Samsung sin consola",
   "image_sha256": "aa7af64a4e39ef7d66380d1be303faa534e930c2c374a6f3de97919888b5082d",
   "caption_sha256": "376fd09b475a2b0ccee4d2fe8c7415fecc5063d35f4cca636c4679d8864534de",
   "created_at": "2026-12-09T12:08:15.596543+00:00",
-  "container_id": "18187363393429315"
+  "container_id": "18187363393429315",
+  "instagram_media_id": "17960003070281051",
+  "completed_at": "2026-12-09T12:08:26.015318+00:00"
 }

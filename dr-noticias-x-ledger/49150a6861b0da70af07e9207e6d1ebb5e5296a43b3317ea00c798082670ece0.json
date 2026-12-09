@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/gta-vi-samsung-smart-tv-sin-consola-xbox-cloud.html",
   "caption_sha256": "1035cf3282ed746b24a3276f1aaff532b6c4a25c15ad23a62e64ab543875cc80",
   "image_sha256": "aa7af64a4e39ef7d66380d1be303faa534e930c2c374a6f3de97919888b5082d",
-  "created_at": "2026-12-09T12:09:03.418871+00:00"
+  "created_at": "2026-12-09T12:09:03.418871+00:00",
+  "x_post_id": "2130635869895684394",
+  "published_at": "2026-12-09T12:09:11.592153+00:00"
 }

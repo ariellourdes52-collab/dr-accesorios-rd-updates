@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/blog-post.html",
   "title": "ChatGPT lidera las descargas de iPhone",
   "image_sha256": "64c35f52d9c88e0a204e15d1b2051985c495b1228d5d6ea8ade13d4f20ec0983",
   "caption_sha256": "faa5c87d24daa11922305168f1a28d5b671cba47d15733aa900b69ec6bb78749",
   "created_at": "2026-12-10T15:08:22.158536+00:00",
-  "container_id": "18187466674429315"
+  "container_id": "18187466674429315",
+  "instagram_media_id": "18163197718503431",
+  "completed_at": "2026-12-10T15:08:36.262790+00:00"
 }

@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ps-plus-diciembre-2026-astro-bot-mass-effect.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "35f52ab9be290017d0a136e6bffdf5ab65758d4e3e992251693635bb001b58ef",
   "caption_sha256": "5ddaa89e65f4ce05fcedcee3c8aee8f4af5a8bf32a5b675e91ce85b11f3ce7f7",
   "created_at": "2026-12-10T12:09:07.088983+00:00",
-  "container_id": "18003203304110510"
+  "container_id": "18003203304110510",
+  "threads_media_id": "17985510159128740",
+  "completed_at": "2026-12-10T12:09:17.749676+00:00"
 }

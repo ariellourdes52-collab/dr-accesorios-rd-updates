@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ps-plus-diciembre-2026-astro-bot-mass-effect.html",
   "title": "PS Plus suma Astro Bot y Mass Effect",
   "image_sha256": "35f52ab9be290017d0a136e6bffdf5ab65758d4e3e992251693635bb001b58ef",
   "caption_sha256": "d48b43b33c169a00e58fbe0897a9f3c0f8a94a9da0375a3e44c31fbc809c414a",
-  "created_at": "2026-12-10T12:08:19.873467+00:00"
+  "created_at": "2026-12-10T12:08:19.873467+00:00",
+  "container_id": "18187454530429315"
 }

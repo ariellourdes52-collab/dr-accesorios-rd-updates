@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/nemesiis-microsoft-aspnet-cve-2026-142748-parche.html",
   "title": "NemesIIS: alerta por fallo crítico de Microsoft",
   "jpeg_sha256": "3a27b32b23d30fab48155f30a5d3326ae2ee3c58d62203258a4510a773439f1c",
   "caption_sha256": "5255f9e41561d8f491f9ae72443a6b0c0a9c52f9f1e36a4d90404fba08214ed4",
-  "created_at": "2026-12-10T19:09:24.515666+00:00"
+  "created_at": "2026-12-10T19:09:24.515666+00:00",
+  "container_id": "18003258180110510"
 }

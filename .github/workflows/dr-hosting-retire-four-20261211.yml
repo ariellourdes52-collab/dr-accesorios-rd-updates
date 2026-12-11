@@ -1,0 +1,217 @@
+name: DR Hosting guarded historical cleanup 20261211
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dr-hosting-retire-four-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: dr-accesorios-rd
+            lock: dr-accesorios-rd-production-release
+          - site: dr-accesorios-rd-audio-en
+            lock: dr-audio-english-independent-release
+    concurrency:
+      group: ${{ matrix.lock }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DR_SITE: ${{ matrix.site }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet google-auth requests
+      - name: Verify protected inventories and back up exact historical JSON
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+        run: |
+          cat > retire.py <<'PY'
+          import os, sys, json, hashlib, gzip, pathlib, time
+          from urllib.parse import urlparse
+          import requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          
+          SITE=os.environ["DR_SITE"]
+          PLANS={
+           "dr-accesorios-rd": {
+           "keep":["f850ff72228b68e4","736cebb915859fb5"],"counts":[426,426],
+           "audio":397,
+           "targets":{
+           "5f8cb59ab15938aa":["/radar-seismic-v231.json"],
+           "7e022f5b7a496dfa":["/dr-audio/index.json","/radar-seismic-v231.json"],
+           "b855863e47a80746":["/dr-audio/index.json","/radar-seismic-v231.json"]}},
+           "dr-accesorios-rd-audio-en":{
+           "keep":["caf0f2db10d2e736","de2ed9a1a1d487bb"],"counts":[146,145],
+           "audio":143,"targets":{"751a0e96a0c4120f":["/dr-audio/index.json"]}}
+          }
+          PLAN=PLANS[SITE]
+          KEEP=PLAN["keep"]; TARGETS=PLAN["targets"]
+          ROOT="sites/"+SITE
+          BASE="https://firebasehosting.googleapis.com/v1beta1/"
+          DIR=pathlib.Path("dr-retirement-backup")
+          RUN=os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]
+          info=json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+          def require(ok,msg):
+              if not ok: raise RuntimeError(msg)
+          require(info["project_id"]=="dr-accesorios-rd","wrong Firebase project")
+          creds=service_account.Credentials.from_service_account_info(info,scopes=["https://www.googleapis.com/auth/firebase.hosting"])
+          s=AuthorizedSession(creds)
+          def api(method,path,**kwargs):
+              r=s.request(method,BASE+path,timeout=40,**kwargs)
+              if not r.ok:
+                  print("API REJECTED",method,path,r.status_code,flush=True)
+                  r.raise_for_status()
+              return r.json() if r.content else {}
+          def pages(path,key):
+              token=None
+              while True:
+                  p={"pageSize":100}
+                  if token: p["pageToken"]=token
+                  j=api("GET",path,params=p)
+                  yield from j.get(key,[])
+                  token=j.get("nextPageToken")
+                  if not token: break
+          def vid(v): return v.get("name","").rsplit("/",1)[-1]
+          def live():
+              ch=api("GET",ROOT+"/channels/live")
+              require(vid(ch.get("release",{}).get("version",{}))==KEEP[0],"live changed")
+              require(ch.get("retainedReleaseCount")==1,"retention changed")
+              return ch
+          def channel_id(v): return "drbak-"+RUN+"-"+v[:8]
+          def snapshot(allow_previews=False, allow_deleted=False):
+              live()
+              channels=list(pages(ROOT+"/channels","channels"))
+              names={c["name"].rsplit("/",1)[-1] for c in channels}
+              allowed={"live"}|({channel_id(v) for v in TARGETS} if allow_previews else set())
+              require("live" in names and names<=allowed,"unexpected channels")
+              versions={vid(v):v for v in pages(ROOT+"/versions","versions")}
+              require(not any(v.get("status") in ("CREATED","CLONING") for v in versions.values()),"deployment in progress")
+              finalized={v for v,x in versions.items() if x.get("status")=="FINALIZED"}
+              expected=set(KEEP)|set(TARGETS)
+              require(set(KEEP)<=finalized and finalized<=expected,"unexpected finalized inventory")
+              require(allow_deleted or finalized==expected,"target status changed")
+              for v in TARGETS:
+                  require(v in versions and versions[v]["status"] in (("FINALIZED","DELETED","EXPIRED") if allow_deleted else ("FINALIZED",)),"unexpected candidate status")
+              releases=list(pages(ROOT+"/channels/live/releases","releases"))
+              ordered=list(dict.fromkeys(vid(r.get("version",{})) for r in releases))
+              require([v for v in ordered if v in finalized][:2]==KEEP,"rollback order changed")
+              require(set(TARGETS)<=set(ordered),"target not in live history")
+              return versions
+          def inventory(v,meta):
+              rows=list(pages(ROOT+"/versions/"+v+"/files","files"))
+              d={r["path"]:r["hash"] for r in rows if r.get("hash") and r.get("status","ACTIVE")=="ACTIVE"}
+              require(d and len(d)==int(meta["fileCount"]),"incomplete inventory "+v)
+              return d
+          def preflight(allow_previews=False):
+              versions=snapshot(allow_previews)
+              inv={v:inventory(v,versions[v]) for v in KEEP+list(TARGETS)}
+              for v,c in zip(KEEP,PLAN["counts"]): require(len(inv[v])==c,"protected file count changed")
+              require(sum(p.endswith((".mp3",".m4a")) for p in inv[KEEP[0]])==PLAN["audio"],"protected audio count changed")
+              pairs=set().union(*(set(inv[v].items()) for v in KEEP))
+              unique={}
+              for v,paths in TARGETS.items():
+                  diff={p:h for p,h in inv[v].items() if (p,h) not in pairs}
+                  require(set(diff)==set(paths),"candidate differences changed "+v)
+                  require(versions[v].get("config") is not None and any(versions[v]["config"]==versions[k].get("config") for k in KEEP),"candidate config not preserved "+v)
+                  unique[v]=diff
+                  print("PREFLIGHT TARGET",v,sorted(diff),flush=True)
+              live()
+              return {"site":SITE,"keep":KEEP,"inventories":inv,"config":{v:versions[v].get("config") for v in inv},"unique":unique}
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          def verify_bytes(raw,expected):
+              if digest(raw)==expected: return True
+              for level in range(1,10):
+                  gz=gzip.compress(raw,compresslevel=level,mtime=0)
+                  for osbyte in (3,0,255):
+                      if digest(gz[:9]+bytes([osbyte])+gz[10:])==expected: return True
+              return False
+          def backup():
+              record=preflight()
+              DIR.mkdir(exist_ok=False)
+              (DIR/"manifest.json").write_text(json.dumps(record,indent=2),encoding="utf-8")
+              for v,paths in record["unique"].items():
+                  live()
+                  cid=channel_id(v); full=ROOT+"/channels/"+cid
+                  channel=api("POST",ROOT+"/channels",params={"channelId":cid},json={"ttl":"3600s","retainedReleaseCount":1})
+                  require(channel.get("name")==full,"unexpected preview name")
+                  url=channel.get("url","")
+                  parsed=urlparse(url)
+                  require(parsed.scheme=="https" and parsed.hostname and parsed.hostname.startswith(SITE+"--") and parsed.hostname.endswith(".web.app"),"unexpected preview host")
+                  api("POST",full+"/releases",params={"versionName":ROOT+"/versions/"+v},json={"message":"Temporary backup of approved historical JSON; no live release"})
+                  require(vid(api("GET",full).get("release",{}).get("version",{}))==v,"preview version mismatch")
+                  for path,h in paths.items():
+                      raw=None
+                      for attempt in range(5):
+                          r=requests.get(url.rstrip("/")+path,params={"drbackup":RUN+"-"+str(attempt)},headers={"Cache-Control":"no-cache","Accept-Encoding":"identity"},timeout=25,allow_redirects=False)
+                          if r.status_code==200 and len(r.content)<=16*1024*1024 and verify_bytes(r.content,h):
+                              raw=r.content; break
+                          time.sleep(2)
+                      require(raw is not None,"exact historical JSON not recovered "+v+path)
+                      json.loads(raw)
+                      dst=DIR/v/path.lstrip("/")
+                      dst.parent.mkdir(parents=True,exist_ok=True); dst.write_bytes(raw)
+                      print("BACKUP HASH VERIFIED",v,path,flush=True)
+                  live()
+              require(preflight(True)==record,"inventory changed during backup")
+              print("ALL HISTORICAL DIFFERENCES BACKED UP; NO VERSION DELETED",flush=True)
+          def retire():
+              require(os.environ.get("BACKUP_ARTIFACT_ID","").isdigit(),"backup artifact not confirmed")
+              record=json.loads((DIR/"manifest.json").read_text(encoding="utf-8"))
+              require(preflight(True)==record,"inventory changed after backup")
+              for v,paths in record["unique"].items():
+                  for p,h in paths.items():
+                      require(verify_bytes((DIR/v/p.lstrip("/")).read_bytes(),h),"backup integrity mismatch")
+              for v in TARGETS:
+                  live()
+                  full=ROOT+"/channels/"+channel_id(v)
+                  ch=api("GET",full)
+                  require(vid(ch.get("release",{}).get("version",{}))==v,"preview target changed")
+                  api("DELETE",full)
+                  print("TEMPORARY PREVIEW REMOVED",v,flush=True)
+              versions=snapshot(False,True)
+              for v in KEEP:
+                  require(inventory(v,versions[v])==record["inventories"][v] and versions[v].get("config")==record["config"][v],"protected inventory changed")
+              for v in TARGETS:
+                  current=snapshot(False,True)
+                  if current[v]["status"] in ("DELETED","EXPIRED"):
+                      print("ALREADY RETIRED",v,current[v]["status"],flush=True); continue
+                  require(inventory(v,current[v])==record["inventories"][v] and current[v].get("config")==record["config"][v],"target inventory changed")
+                  for k in KEEP:
+                      require(inventory(k,current[k])==record["inventories"][k] and current[k].get("config")==record["config"][k],"protected inventory changed")
+                  live()
+                  api("DELETE",ROOT+"/versions/"+v)
+                  print("DELETE ACCEPTED",v,flush=True)
+              after=snapshot(False,True)
+              for v in TARGETS:
+                  require(after[v]["status"] in ("DELETED","EXPIRED"),"target retirement not confirmed "+v)
+                  print("AFTER",v,after[v]["status"],flush=True)
+              for k in KEEP:
+                  require(inventory(k,after[k])==record["inventories"][k] and after[k].get("config")==record["config"][k],"protected inventory changed")
+              print("SUCCESS: only approved historical versions retired; active and rollback unchanged",flush=True)
+          if sys.argv[1]=="backup": backup()
+          elif sys.argv[1]=="retire": retire()
+          else: raise RuntimeError("unknown mode")
+          
+          PY
+          python -m py_compile retire.py
+          python retire.py backup
+      - name: Store verified backup before any retirement
+        id: backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: dr-hosting-backup-${{ matrix.site }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dr-retirement-backup/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retire only approved historical versions after verified backup
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+          BACKUP_ARTIFACT_ID: ${{ steps.backup.outputs.artifact-id }}
+        run: python retire.py retire

@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/fbi-brecha-datos-100000-personas-diciembre-2026.html",
   "title": "Brecha del FBI: al menos 100.000 afectados",
   "image_sha256": "8dc1652bdc756d342bb0cadcfe03de20bb7e9edc04f58e42977e1659c380cc1a",
   "caption_sha256": "df2626b32c6306b588aa71fa8aa8af495c0e7d55ec1af0d24d37f1ca1c55769c",
-  "created_at": "2026-12-11T19:08:35.554620+00:00"
+  "created_at": "2026-12-11T19:08:35.554620+00:00",
+  "container_id": "18187570474429315"
 }

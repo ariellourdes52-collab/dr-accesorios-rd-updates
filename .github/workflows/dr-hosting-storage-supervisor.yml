@@ -1,0 +1,377 @@
+name: DR Hosting Storage Supervisor (guarded)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dr-hosting-storage-supervisor.yml']
+  schedule:
+    - cron: '41 1,7,13,19 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Permit guarded historical cleanup (default: observe only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  supervisor:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: dr-accesorios-rd
+            lock: dr-accesorios-rd-production-release
+          - site: dr-accesorios-rd-audio-en
+            lock: dr-audio-english-independent-release
+    concurrency:
+      group: ${{ matrix.lock }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DR_SITE: ${{ matrix.site }}
+      DR_APPLY: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.apply)) && vars.DR_HOSTING_SUPERVISOR_PAUSED != 'true' && 'true' || 'false' }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and run offline safety tests before any Firebase access
+        run: |
+          cat > supervisor.py <<'PY'
+          import datetime as dt
+          import gzip
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import sys
+          import time
+          from urllib.parse import urlparse
+          import unittest
+          
+          SITES = {
+              "dr-accesorios-rd": {"/dr-audio/index.json", "/radar.json", "/radar-seismic-v231.json"},
+              "dr-accesorios-rd-audio-en": {"/dr-audio/index.json"},
+          }
+          BASE = "https://firebasehosting.googleapis.com/v1beta1/"
+          AGE = dt.timedelta(hours=48)
+          MAX_TARGETS = 2
+          BACKUP = Path("supervisor-backup")
+          PLAN = BACKUP / "plan.json"
+          HASH = re.compile(r"^[0-9a-f]{64}$")
+          ID = re.compile(r"^[0-9a-f]{16}$")
+          
+          def require(ok, msg):
+              if not ok:
+                  raise RuntimeError(msg)
+          
+          def now():
+              return dt.datetime.now(dt.timezone.utc)
+          
+          def parsedate(s):
+              return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+          
+          def sha(b):
+              return hashlib.sha256(b).hexdigest()
+          
+          def verify(raw, expected):
+              if sha(raw) == expected:
+                  return True
+              for level in range(1, 10):
+                  gz = gzip.compress(raw, compresslevel=level, mtime=0)
+                  for osbyte in (3, 0, 255):
+                      if sha(gz[:9] + bytes([osbyte]) + gz[10:]) == expected:
+                          return True
+              return False
+          
+          def difference(candidate, protected, config, protected_configs, allowed):
+              if config is None or config not in protected_configs:
+                  return None
+              pairs = set().union(*(set(inv.items()) for inv in protected))
+              diff = {p: h for p, h in candidate.items() if (p, h) not in pairs}
+              if not set(diff) <= allowed:
+                  return None
+              return diff
+          
+          def candidates(active, finalized, released, timestamp):
+              # Always keep the active version and newest available rollback.
+              require(active in finalized, "active version is not finalized")
+              require(set(finalized) <= set(released), "finalized version outside live history")
+              order = sorted(finalized, key=lambda v: released[v], reverse=True)
+              require(order[0] == active, "active is not newest live release")
+              keep = order[:2]
+              eligible = [v for v in reversed(order[2:]) if timestamp - released[v] >= AGE]
+              return keep, eligible
+          
+          class SafetyTests(unittest.TestCase):
+              def test_protect_active_and_rollback(self):
+                  t = now()
+                  dates = {"a":t, "b":t-AGE, "c":t-AGE-dt.timedelta(days=1), "d":t-dt.timedelta(hours=12)}
+                  self.assertEqual(candidates("a", set(dates), dates, t), (["a","d"],["c","b"]))
+              def test_no_rollback_no_deletion(self):
+                  t = now()
+                  self.assertEqual(candidates("a", {"a"}, {"a":t}, t), (["a"],[]))
+              def test_recent_history_not_eligible(self):
+                  t = now()
+                  dates = {k:t-dt.timedelta(hours=i) for i,k in enumerate("abc")}
+                  self.assertEqual(candidates("a", set(dates), dates, t), (["a","b"],[]))
+              def test_unknown_version_blocks(self):
+                  with self.assertRaises(RuntimeError):
+                      candidates("a", {"a","x"}, {"a":now()}, now())
+              def test_unexpected_active_blocks(self):
+                  t = now()
+                  with self.assertRaises(RuntimeError):
+                      candidates("b", {"a","b"}, {"a":t,"b":t-AGE}, t)
+              def test_unique_audio_blocks(self):
+                  self.assertIsNone(difference({"/dr-audio/a.m4a":"new"},[{"/dr-audio/a.m4a":"old"}],{},[{}],{"/dr-audio/index.json"}))
+              def test_config_change_blocks(self):
+                  self.assertIsNone(difference({"/a":"h"},[{"/a":"h"}],{"redirects":[1]},[{}],set()))
+              def test_json_only_and_exact_subset(self):
+                  inv={"/a":"h","/dr-audio/index.json":"old"}
+                  self.assertEqual(difference(inv,[{"/a":"h","/dr-audio/index.json":"new"}],{},[{}],{"/dr-audio/index.json"}),{"/dr-audio/index.json":"old"})
+                  self.assertEqual(difference({"/a":"h"},[inv],{},[{}],set()),{})
+              def test_hash_integrity(self):
+                  raw=b'{"test":true}'
+                  self.assertTrue(verify(raw,sha(gzip.compress(raw,mtime=0))))
+                  self.assertFalse(verify(raw,"0"*64))
+          
+          class Hosting:
+              def __init__(self, write=False):
+                  from google.oauth2 import service_account
+                  from google.auth.transport.requests import AuthorizedSession
+                  self.site = os.environ["DR_SITE"]
+                  require(self.site in SITES,"site not allowed")
+                  self.root = "sites/" + self.site
+                  self.prefix = "drsup-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"] + "-"
+                  self.write = write
+                  info = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+                  require(info["project_id"]=="dr-accesorios-rd","unexpected Firebase project")
+                  scope = "https://www.googleapis.com/auth/firebase.hosting" + ("" if write else ".readonly")
+                  self.session = AuthorizedSession(service_account.Credentials.from_service_account_info(info,scopes=[scope]))
+              def api(self,method,path,**kw):
+                  require(method=="GET" or self.write,"write forbidden in read-only mode")
+                  require(path==self.root or path.startswith(self.root+"/"),"site scope violation")
+                  r=self.session.request(method,BASE+path,timeout=40,**kw)
+                  if not r.ok:
+                      print("API_REJECTED",method,path,r.status_code,flush=True)
+                      r.raise_for_status()
+                  return r.json() if r.content else {}
+              def pages(self,path,key):
+                  token=None
+                  seen=set()
+                  while True:
+                      p={"pageSize":100}
+                      if token: p["pageToken"]=token
+                      j=self.api("GET",path,params=p)
+                      yield from j.get(key,[])
+                      token=j.get("nextPageToken")
+                      if not token: return
+                      require(token not in seen,"pagination cycle")
+                      seen.add(token)
+              def vid(self,version):
+                  name=version.get("name","")
+                  require(name.startswith(self.root+"/versions/"),"version site mismatch")
+                  v=name.rsplit("/",1)[-1]
+                  require(ID.fullmatch(v),"unexpected version ID")
+                  return v
+              def cid(self,v):
+                  require(ID.fullmatch(v),"invalid candidate ID")
+                  return self.prefix+v[:8]
+              def inventory(self,v,meta):
+                  rows=list(self.pages(self.root+"/versions/"+v+"/files","files"))
+                  inv={}
+                  for r in rows:
+                      if r.get("status","ACTIVE")!="ACTIVE": continue
+                      p,h=r.get("path"),r.get("hash")
+                      require(isinstance(p,str) and p.startswith("/") and isinstance(h,str) and HASH.fullmatch(h),"bad file entry")
+                      require(p not in inv,"duplicate file path")
+                      inv[p]=h
+                  require(inv and len(inv)==int(meta["fileCount"]),"incomplete file inventory")
+                  return inv
+              def snapshot(self,own_previews=()):
+                  channels=list(self.pages(self.root+"/channels","channels"))
+                  byname={x["name"].rsplit("/",1)[-1]:x for x in channels}
+                  allowed={"live"}|{self.cid(v) for v in own_previews}
+                  require("live" in byname and set(byname)<=allowed,"unexpected preview channel; stop")
+                  ch=byname["live"]
+                  require(ch.get("retainedReleaseCount")==1,"retention changed; stop")
+                  active=self.vid(ch["release"]["version"])
+                  versions={self.vid(v):v for v in self.pages(self.root+"/versions","versions")}
+                  require(not any(v["status"] in ("CREATED","CLONING") for v in versions.values()),"deployment in progress")
+                  finalized={v for v,m in versions.items() if m["status"]=="FINALIZED"}
+                  released={}
+                  for r in self.pages(self.root+"/channels/live/releases","releases"):
+                      if not r.get("version"): continue
+                      v=self.vid(r["version"])
+                      ts=parsedate(r["releaseTime"])
+                      released[v]=max(ts,released.get(v,ts))
+                  keep,eligible=candidates(active,finalized,released,now())
+                  require(self.vid(self.api("GET",self.root+"/channels/live")["release"]["version"])==active,"live changed while reading")
+                  return {"active":active,"versions":versions,"finalized":finalized,"keep":keep,"eligible":eligible}
+              def check_plan(self,record,previews=(),allow_removed=False):
+                  require(record["site"]==self.site and len(record["keep"])==2,"invalid protected plan")
+                  require(1<=len(record["targets"])<=MAX_TARGETS,"invalid target count")
+                  snap=self.snapshot(previews)
+                  require(snap["keep"]==record["keep"],"live or rollback changed; stop")
+                  require(set(record["targets"]).isdisjoint(snap["keep"]),"protected version targeted")
+                  require(snap["finalized"]<=set(record["finalized"]),"new finalized version appeared")
+                  for v in record["keep"]+list(record["targets"]):
+                      m=snap["versions"].get(v,{})
+                      if allow_removed and v in record["targets"] and m.get("status") in ("DELETED","EXPIRED"): continue
+                      require(m.get("status")=="FINALIZED","candidate or protected state changed")
+                      require(self.inventory(v,m)==record["inventory"][v] and m.get("config")==record["config"][v],"inventory or config changed")
+                  for v in record["targets"]:
+                      require(v in snap["eligible"] or (allow_removed and snap["versions"][v]["status"] in ("DELETED","EXPIRED")),"candidate is no longer eligible")
+                  require(self.vid(self.api("GET",self.root+"/channels/live")["release"]["version"])==record["keep"][0],"live changed")
+                  return snap
+              def plan(self):
+                  snap=self.snapshot()
+                  versions=snap["versions"]
+                  keep=snap["keep"]
+                  logical=sum(int(versions[v].get("versionBytes",0)) for v in snap["finalized"])
+                  print("SUPERVISOR_INVENTORY",self.site,"finalized",len(snap["finalized"]),"logical_bytes",logical,"protected",keep,flush=True)
+                  summary=f"{self.site}: {len(snap['finalized'])} finalized, {logical} logical bytes; protected {keep}."
+                  if len(keep)<2 or not snap["eligible"]:
+                      print("NO_ELIGIBLE_HISTORY",flush=True)
+                      self.output(False,summary)
+                      return
+                  inv={v:self.inventory(v,versions[v]) for v in keep}
+                  config={v:versions[v].get("config") for v in keep}
+                  targets={}
+                  for v in snap["eligible"]:
+                      i=self.inventory(v,versions[v])
+                      c=versions[v].get("config")
+                      diff=difference(i,[inv[k] for k in keep],c,[config[k] for k in keep],SITES[self.site])
+                      if diff is None:
+                          print("::warning::Historical version requires manual review: "+v)
+                          continue
+                      targets[v]=diff
+                      inv[v]=i
+                      config[v]=c
+                      print("ELIGIBLE",v,"unique_json",sorted(diff),flush=True)
+                      if len(targets)>=MAX_TARGETS: break
+                  if not targets:
+                      self.output(False,summary+" No automatically safe candidates.")
+                      return
+                  record={"site":self.site,"keep":keep,"finalized":sorted(snap["finalized"]),"targets":targets,"inventory":inv,"config":config}
+                  self.check_plan(record)
+                  BACKUP.mkdir(exist_ok=False)
+                  PLAN.write_text(json.dumps(record,indent=2),encoding="utf-8")
+                  self.output(True,summary+" Safe candidates: "+", ".join(targets))
+              def output(self,eligible,summary):
+                  with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
+                      print("eligible="+str(eligible).lower(),file=f)
+                  with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+                      print(summary+"\nLogical bytes are not billed physical storage. No quota claim.",file=f)
+                  if eligible:
+                      print("::warning::Historical candidates detected; eligibility is not a physical quota measurement.")
+              def backup(self):
+                  import requests
+                  record=json.loads(PLAN.read_text(encoding="utf-8"))
+                  self.check_plan(record)
+                  previews=[]
+                  for v,diff in record["targets"].items():
+                      if not diff: continue
+                      self.check_plan(record,previews)
+                      cid=self.cid(v)
+                      full=self.root+"/channels/"+cid
+                      ch=self.api("POST",self.root+"/channels",params={"channelId":cid},json={"ttl":"3600s","retainedReleaseCount":1})
+                      require(ch["name"]==full,"unexpected preview identity")
+                      previews.append(v)
+                      url=ch.get("url","")
+                      u=urlparse(url)
+                      require(u.scheme=="https" and u.hostname and u.hostname.startswith(self.site+"--") and u.hostname.endswith(".web.app") and not u.username and not u.password,"unexpected preview URL")
+                      self.api("POST",full+"/releases",params={"versionName":self.root+"/versions/"+v},json={"message":"Temporary exact JSON backup for historical storage supervisor"})
+                      require(self.vid(self.api("GET",full)["release"]["version"])==v,"preview version mismatch")
+                      for p,h in diff.items():
+                          require(p in SITES[self.site],"path outside backup allowlist")
+                          raw=None
+                          for attempt in range(5):
+                              r=requests.get(url.rstrip("/")+p,params={"drsup":self.prefix+str(attempt)},headers={"Cache-Control":"no-cache","Accept-Encoding":"identity"},timeout=25,allow_redirects=False)
+                              if r.status_code==200 and len(r.content)<=16*1024*1024 and verify(r.content,h):
+                                  raw=r.content
+                                  break
+                              time.sleep(2)
+                          require(raw is not None,"historical JSON hash could not be verified")
+                          json.loads(raw)
+                          dst=BACKUP/v/p.lstrip("/")
+                          dst.parent.mkdir(parents=True,exist_ok=True)
+                          dst.write_bytes(raw)
+                          print("BACKUP_HASH_OK",v,p,flush=True)
+                  self.check_plan(record,previews)
+                  (BACKUP/"verified.json").write_text(json.dumps({"site":self.site,"previews":previews,"plan_sha256":sha(PLAN.read_bytes())}),encoding="utf-8")
+                  print("BACKUP_READY; NO VERSION DELETED",flush=True)
+              def retire(self):
+                  require(os.environ.get("BACKUP_ARTIFACT_ID","").isdigit(),"backup artifact not confirmed")
+                  record=json.loads(PLAN.read_text(encoding="utf-8"))
+                  marker=json.loads((BACKUP/"verified.json").read_text(encoding="utf-8"))
+                  require(marker["site"]==self.site and marker["plan_sha256"]==sha(PLAN.read_bytes()),"backup plan integrity mismatch")
+                  previews=[v for v,d in record["targets"].items() if d]
+                  require(marker["previews"]==previews,"preview plan mismatch")
+                  for v,paths in record["targets"].items():
+                      for p,h in paths.items():
+                          require(p in SITES[self.site] and verify((BACKUP/v/p.lstrip("/")).read_bytes(),h),"backup hash mismatch")
+                  self.check_plan(record,previews)
+                  for v in previews[:]:
+                      full=self.root+"/channels/"+self.cid(v)
+                      require(self.vid(self.api("GET",full)["release"]["version"])==v,"preview changed")
+                      self.api("DELETE",full)
+                      previews.remove(v)
+                      self.check_plan(record,previews,True)
+                  for v in record["targets"]:
+                      snap=self.check_plan(record,allow_removed=True)
+                      if snap["versions"][v]["status"] in ("DELETED","EXPIRED"):
+                          print("ALREADY_RETIRED",v,flush=True)
+                          continue
+                      require(v not in snap["keep"] and v in snap["eligible"],"unsafe candidate")
+                      # Last live check immediately before the exact historical DELETE.
+                      require(self.vid(self.api("GET",self.root+"/channels/live")["release"]["version"])==record["keep"][0],"live changed")
+                      self.api("DELETE",self.root+"/versions/"+v)
+                      print("DELETE_ACCEPTED",v,flush=True)
+                  after=self.check_plan(record,allow_removed=True)
+                  require(all(after["versions"][v]["status"] in ("DELETED","EXPIRED") for v in record["targets"]),"retirement not confirmed")
+                  print("SUPERVISOR_SUCCESS; protected live and rollback inventories unchanged",flush=True)
+          
+          if __name__=="__main__":
+              mode=sys.argv[1]
+              if mode=="test":
+                  unittest.main(argv=[sys.argv[0]],verbosity=2)
+              elif mode=="plan":
+                  Hosting().plan()
+              elif mode in ("backup","retire"):
+                  require(os.environ.get("DR_APPLY")=="true","automatic writes disabled")
+                  h=Hosting(write=True)
+                  getattr(h,mode)()
+              else:
+                  raise RuntimeError("unknown mode")
+          
+          PY
+          python -m py_compile supervisor.py
+          python supervisor.py test
+      - run: python -m pip install --quiet google-auth requests
+      - name: Read-only audit and guarded plan
+        id: plan
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+        run: python supervisor.py plan
+      - name: Recover and verify historical JSON before retirement
+        if: steps.plan.outputs.eligible == 'true' && env.DR_APPLY == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+        run: python supervisor.py backup
+      - name: Persist verified backup before any version DELETE
+        if: steps.plan.outputs.eligible == 'true' && env.DR_APPLY == 'true'
+        id: backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: dr-hosting-supervisor-${{ matrix.site }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: supervisor-backup/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retire only revalidated historical candidates
+        if: steps.plan.outputs.eligible == 'true' && env.DR_APPLY == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+          BACKUP_ARTIFACT_ID: ${{ steps.backup.outputs.artifact-id }}
+        run: python supervisor.py retire

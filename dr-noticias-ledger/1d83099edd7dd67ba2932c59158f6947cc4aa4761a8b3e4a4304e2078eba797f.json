@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/deepseek-salida-bolsa-250000-millones-inteligencia-artificial.html",
   "title": "DeepSeek aspira a valer US$250.000 millones",
   "image_sha256": "48d01574dd4afec7f3f426cc81714254f030d706c710b4a007c088204bd5af7a",
   "caption_sha256": "fa8b50b7252c3eadfd3d350b05bd2cce2c82f613874e74a05d18498a7db6d2c3",
-  "created_at": "2026-12-11T23:08:18.813257+00:00"
+  "created_at": "2026-12-11T23:08:18.813257+00:00",
+  "container_id": "18187581994429315"
 }

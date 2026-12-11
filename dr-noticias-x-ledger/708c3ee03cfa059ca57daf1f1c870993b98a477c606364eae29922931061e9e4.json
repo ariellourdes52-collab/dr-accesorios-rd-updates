@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/fbi-brecha-datos-100000-personas-diciembre-2026.html",
   "caption_sha256": "4a14e68a772c188a775a9e0b0f27d22024166ec96dd2bbdf18fae38ca78240a9",
   "image_sha256": "8dc1652bdc756d342bb0cadcfe03de20bb7e9edc04f58e42977e1659c380cc1a",
-  "created_at": "2026-12-11T19:09:50.609963+00:00"
+  "created_at": "2026-12-11T19:09:50.609963+00:00",
+  "x_post_id": "2131466531888611352",
+  "published_at": "2026-12-11T19:09:56.804101+00:00"
 }

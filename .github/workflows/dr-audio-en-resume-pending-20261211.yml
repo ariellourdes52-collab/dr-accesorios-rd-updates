@@ -1,0 +1,112 @@
+name: DR Audio resume verified English cache 20261211 (one-time)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dr-audio-en-resume-pending-20261211.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dr-audio-english-independent-release
+  cancel-in-progress: false
+jobs:
+  english:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet google-genai google-auth requests beautifulsoup4 httpx
+      - name: Restore exact last failed English publication cache
+        uses: actions/cache/restore@v4
+        with:
+          path: dr_audio_english_build/dr-audio
+          key: dr-audio-english-pending-46836501857-1
+          fail-on-cache-miss: true
+      - name: Verify English cache preserves every live path and current config
+        id: preflight
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+        run: |
+          python - <<'PY'
+          import copy, hashlib, gzip, json, os, sys, time
+          from pathlib import Path
+          import requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          sys.path.insert(0,"scripts")
+          import deploy_dr_audio_english as deploy
+          
+          def require(ok,msg):
+              if not ok: raise RuntimeError(msg)
+          deploy.validate_site_identity()
+          require(deploy.SITE_ID=="dr-accesorios-rd-audio-en","Wrong English site")
+          info=json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+          require(info["project_id"]=="dr-accesorios-rd","Wrong Firebase project")
+          s=AuthorizedSession(service_account.Credentials.from_service_account_info(info,scopes=["https://www.googleapis.com/auth/firebase.hosting.readonly"]))
+          base="https://firebasehosting.googleapis.com/v1beta1/sites/dr-accesorios-rd-audio-en"
+          def get(path,params=None):
+              r=s.get(base+path,params=params,timeout=30)
+              r.raise_for_status()
+              return r.json()
+          def active():
+              return get("/channels/live")["release"]["version"]["name"]
+          v=active()
+          require(v=="sites/dr-accesorios-rd-audio-en/versions/caf0f2db10d2e736","Live English changed since audit; stop")
+          suffix="/versions/"+v.rsplit("/",1)[-1]
+          meta=get(suffix)
+          require(meta["status"]=="FINALIZED","Live not finalized")
+          inv={}; token=None
+          while True:
+              params={"pageSize":1000,"status":"ACTIVE"}
+              if token: params["pageToken"]=token
+              page=get(suffix+"/files",params)
+              for row in page.get("files",[]):
+                  require(row["path"] not in inv,"Duplicate path")
+                  inv[row["path"]]=row["hash"]
+              token=page.get("nextPageToken")
+              if not token: break
+          require(len(inv)==int(meta["fileCount"])==146,"Unexpected live inventory")
+          d=Path("dr_audio_english_build/dr-audio")
+          require((d/"index.json").is_file(),"Exact cached catalog missing")
+          pending=json.loads((d/"index.json").read_text())
+          r=requests.get(deploy.ENGLISH_INDEX,params={"verify":time.time_ns()},headers={"Cache-Control":"no-cache"},timeout=30)
+          r.raise_for_status()
+          live=r.json()
+          # Reuse production validations, plus disallow any retention deletion or config changes.
+          deploy.validate_english_catalog(live,pending)
+          require(pending["entries"][1:]==live["entries"],"Replay would remove or modify published entries")
+          require(deploy.files_after_safe_retention(inv,live,pending)==inv,"Replay would remove live paths")
+          assets=deploy.plan_assets(inv,d,pending)
+          require(set(assets)-{"/dr-audio/index.json"}=={pending["entries"][0]["audioEnglishPath"]},"Unexpected asset set")
+          require(pending["entries"][0]["audioEnglishPath"] not in inv,"Audio already published")
+          cfg=meta.get("config",{})
+          newcfg=copy.deepcopy(cfg)
+          deploy.set_english_headers(newcfg)
+          require(newcfg==cfg,"Deployer would alter current Hosting config")
+          require(active()==v,"Live changed during verification")
+          print("SAFE_ENGLISH_CACHE_REPLAY 1 new cached English voice; all",len(inv),"live paths preserved; no TTS",flush=True)
+          
+          PY
+      - name: Publish existing English audio once through unchanged deployer
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+        run: python scripts/deploy_dr_audio_english.py dr_audio_english_build
+      - name: Record successful English Hosting recovery
+        if: success()
+        run: |
+          mkdir -p .dr-audio-english-state
+          echo '{"retryAt":0}' > .dr-audio-english-state/hosting-retry.json
+      - name: Preserve English Hosting cooldown state
+        if: always() && hashFiles('.dr-audio-english-state/hosting-retry.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .dr-audio-english-state/hosting-retry.json
+          key: dr-audio-en-hosting-retry-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Preserve unpublished cache after a failed publish
+        if: failure() && steps.preflight.outcome == 'success' && hashFiles('dr_audio_english_build/dr-audio/*.m4a') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: dr_audio_english_build/dr-audio
+          key: dr-audio-english-pending-${{ github.run_id }}-${{ github.run_attempt }}

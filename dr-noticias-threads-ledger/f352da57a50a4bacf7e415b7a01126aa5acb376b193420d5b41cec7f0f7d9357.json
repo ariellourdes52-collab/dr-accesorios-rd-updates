@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/huawei-pura-x-max-lanzamiento-global-precio.html",
   "title": "Huawei Pura X Max llega al mercado global",
   "jpeg_sha256": "eb284891c81a2e4b96f4ffbd3bc8f28af28ed2f52650887efc5db8fab8977e31",
   "caption_sha256": "d19ce76432ad94cf76283577d21ba48d37c0fee15a60c54fce28815c2d1229c0",
-  "created_at": "2026-12-11T15:08:59.880372+00:00"
+  "created_at": "2026-12-11T15:08:59.880372+00:00",
+  "container_id": "18003368187110510"
 }

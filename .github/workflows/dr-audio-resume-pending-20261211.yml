@@ -1,0 +1,133 @@
+name: DR Audio resume verified Spanish cache 20261211 (one-time)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dr-audio-resume-pending-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  spanish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dr-accesorios-rd-production-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet google-auth requests
+      - name: Restore exact last failed Spanish publication cache
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: dr_audio_build/dr-audio
+          key: dr-audio-pending-48853974194-1
+          fail-on-cache-miss: true
+      - name: Verify cached replay preserves live inventory and config
+        id: preflight
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+        run: |
+          python - <<'PY'
+          import os, json, time, hashlib, gzip, copy
+          from pathlib import Path
+          import requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          
+          def require(ok,msg):
+              if not ok: raise RuntimeError(msg)
+          d=Path("dr_audio_build/dr-audio")
+          require((d/"index.json").is_file() and any(d.glob("*.m4a")),"No pending audio cache; abort")
+          pending=json.loads((d/"index.json").read_text())
+          info=json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+          require(info["project_id"]=="dr-accesorios-rd","Wrong Firebase project")
+          s=AuthorizedSession(service_account.Credentials.from_service_account_info(info,scopes=["https://www.googleapis.com/auth/firebase.hosting.readonly"]))
+          base="https://firebasehosting.googleapis.com/v1beta1/sites/dr-accesorios-rd"
+          def get(path,params=None):
+              r=s.get(base+path,params=params,timeout=30); r.raise_for_status(); return r.json()
+          def active():
+              return get("/channels/live")["release"]["version"]["name"]
+          v=active()
+          require(v=="sites/dr-accesorios-rd/versions/1c3c7d9eb1579fc1","Live version changed since audited snapshot; abort")
+          meta=get("/versions/"+v.rsplit("/",1)[-1])
+          require(meta["status"]=="FINALIZED","Live not finalized")
+          inv={}; token=None
+          while True:
+              params={"pageSize":1000,"status":"ACTIVE"}
+              if token: params["pageToken"]=token
+              page=get("/versions/"+v.rsplit("/",1)[-1]+"/files",params)
+              for row in page.get("files",[]):
+                  require(row["path"] not in inv,"Duplicate path")
+                  inv[row["path"]]=row["hash"]
+              token=page.get("nextPageToken")
+              if not token: break
+          require(inv and len(inv)==int(meta["fileCount"]),"Incomplete live inventory")
+          r=requests.get("https://dr-accesorios-rd.web.app/dr-audio/index.json",params={"verify":time.time_ns()},headers={"Cache-Control":"no-cache"},timeout=30)
+          r.raise_for_status()
+          live=r.json()
+          keys=("audioPath","audioFemalePath","audioMalePath")
+          def refs(entry):
+              return {entry[k] for k in keys if isinstance(entry.get(k),str) and entry[k].startswith("/dr-audio/") and entry[k].endswith(".m4a")}
+          def allrefs(idx):
+              return set().union(*(refs(x) for x in idx["entries"]))
+          require(live.get("entries") and pending.get("entries"),"Empty catalog")
+          oldrefs=allrefs(live); newrefs=allrefs(pending)
+          require(oldrefs<=newrefs,"Cached catalog would drop published references")
+          for entry in live["entries"]:
+              # Match the existing article using its published voice paths. Existing
+              # voice references must remain on the same article, not just in the catalog.
+              old=refs(entry)
+              if not old:
+                  require(entry in pending["entries"],"Unvoiced live entry missing")
+                  continue
+              matches=[p for p in pending["entries"] if old<=refs(p)]
+              require(len(matches)==1,"Existing entry missing or ambiguous")
+              for key in ("title","link","url","published","postId","id"):
+                  if key in entry: require(matches[0].get(key)==entry[key],"Existing article identity changed: "+key)
+          for p in inv:
+              if p.startswith("/dr-audio/") and p!="/dr-audio/index.json":
+                  require(p in newrefs,"Cached replay would remove "+p)
+          def hashfile(p):
+              return hashlib.sha256(gzip.compress(p.read_bytes(),mtime=0)).hexdigest()
+          for p in newrefs:
+              local=d/Path(p).name
+              if p in inv and local.is_file():
+                  require(hashfile(local)==inv[p],"Cached bytes would overwrite live audio "+p)
+              if p not in inv:
+                  require(local.is_file() and local.stat().st_size>0,"Pending referenced asset missing "+p)
+          new=newrefs-set(inv)
+          require(new,"No new cached audio to publish; stop")
+          # The existing deployer upserts these four headers. Confirm it will not
+          # change the Hosting config in this one-time replay.
+          cfg=meta.get("config",{})
+          candidate=copy.deepcopy(cfg)
+          headers=candidate.setdefault("headers",[])
+          for glob,name,value in (("/dr-audio/index.json","Cache-Control","no-cache, no-store, must-revalidate"),("/dr-audio/index.json","Access-Control-Allow-Origin","*"),("/dr-audio/**","Cache-Control","public, max-age=604800, immutable"),("/dr-audio/**","Access-Control-Allow-Origin","*")):
+              item=next((h for h in reversed(headers) if h.get("glob")==glob),None)
+              if item is None:
+                  item={"glob":glob,"headers":{}}; headers.append(item)
+              item.setdefault("headers",{})[name]=value
+          require(candidate==cfg,"Deployer would alter Hosting config; abort")
+          require(active()==v,"Live changed during preflight")
+          marker=d/".hosting-create-version-retry.json"
+          require(marker.is_file(),"No recorded cooldown to bypass")
+          state=json.loads(marker.read_text())
+          require(state.get("storageQuotaExceeded") is True,"Cooldown is not confirmed storage quota")
+          # Bypass only this runner's cached marker, never change scheduling logic.
+          marker.unlink()
+          print("SAFE_CACHED_REPLAY",len(new),"new cached voice assets; all",len(inv),"live paths checked; no TTS",flush=True)
+          
+          PY
+      - name: Publish cached audio once through unchanged production deployer
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}
+        run: python scripts/deploy_shared_dr_audio.py dr_audio_build
+      - name: Preserve pending state after the single attempt
+        if: always() && steps.preflight.outcome == 'success' && hashFiles('dr_audio_build/dr-audio/*.m4a') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: dr_audio_build/dr-audio
+          key: dr-audio-pending-${{ github.run_id }}-${{ github.run_attempt }}

@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/maryland-emergencia-ciberataques-portal-desempleo.html",
   "title": "Maryland declara emergencia por ciberataques",
   "image_sha256": "d318e2c7bef6f7e3e66c1d5030e5fa75319e9fa63ba0e8541caf175dda8ca030",
   "caption_sha256": "86b0e199066ac8c088d8cce77d2f04e10f9fab5f2c8aba95756bbd651433f9f7",
-  "created_at": "2026-12-12T19:08:21.815823+00:00"
+  "created_at": "2026-12-12T19:08:21.815823+00:00",
+  "container_id": "18187659559429315"
 }

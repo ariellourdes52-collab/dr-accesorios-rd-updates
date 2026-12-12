@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/maryland-emergencia-ciberataques-portal-desempleo.html",
   "title": "Maryland declara emergencia por ciberataques",
   "jpeg_sha256": "d318e2c7bef6f7e3e66c1d5030e5fa75319e9fa63ba0e8541caf175dda8ca030",
   "caption_sha256": "ae044ac5fae4ecf0e522a4cfb257b1b7e3a1ef4326a8b183eef3ddccdbe9cbb6",
-  "created_at": "2026-12-12T19:08:47.387956+00:00"
+  "created_at": "2026-12-12T19:08:47.387956+00:00",
+  "facebook_media_id": "875159429020764_122147827203183523",
+  "completed_at": "2026-12-12T19:08:52.402796+00:00"
 }

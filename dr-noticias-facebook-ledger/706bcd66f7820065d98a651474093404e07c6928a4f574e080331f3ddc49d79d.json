@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/iphone-duo-fundas-plegables-ajuste-pantalla.html",
   "title": "iPhone Duo: una solución para sus fundas",
   "jpeg_sha256": "89f25f845694310e34485f84cfed37b7c00cd91e611490fca283ea133fc828fa",
   "caption_sha256": "32c2e42f7e4fc647846027577dd2869c87d619ee6970f602ba1a6647b51bd538",
-  "created_at": "2026-12-12T15:08:41.257830+00:00"
+  "created_at": "2026-12-12T15:08:41.257830+00:00",
+  "facebook_media_id": "875159429020764_122147814171183523",
+  "completed_at": "2026-12-12T15:08:48.100524+00:00"
 }

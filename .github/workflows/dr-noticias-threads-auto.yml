@@ -3,8 +3,8 @@ run-name: DR Noticias Tech - Threads ${{ github.event_name == 'schedule' && 'not
 
 on:
   schedule:
-    # RD UTC-4, desde 08:51 hasta 22:51 (GitHub schedule puede retrasarse)
-    - cron: '51 12-23,0-2 * * *'
+    # RD UTC-4, desde 07:51 hasta 22:51 (GitHub schedule puede retrasarse)
+    - cron: '51 11-23,0-2 * * *'
   workflow_dispatch:
   pull_request:
     paths:

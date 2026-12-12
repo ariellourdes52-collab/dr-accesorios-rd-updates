@@ -7,7 +7,7 @@
  *
  * Las 3 redes tienen locks, cupos diarios y ledger propios en GitHub.
  */
-const CRON = "8 12-23,0-2 * * *";
+const CRON = "8 11-23,0-2 * * *";
 const API = "https://api.github.com/repos/ariellourdes52-collab/dr-accesorios-rd-updates/actions/workflows/dr-noticias-railway-dispatch.yml/dispatches";
 
 /**
@@ -34,7 +34,7 @@ function allowedScheduledTime(value) {
   if (Number.isNaN(date.getTime())) return false;
   const hour = date.getUTCHours();
   const minute = date.getUTCMinutes();
-  return minute === 8 && (hour >= 12 || hour <= 2);
+  return minute === 8 && (hour >= 11 || hour <= 2);
 }
 
 export async function runScheduled(event, env, request = fetch) {

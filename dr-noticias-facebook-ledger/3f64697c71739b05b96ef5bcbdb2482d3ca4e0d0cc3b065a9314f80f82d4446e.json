@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/final-fantasy-vii-revelation-requisitos-pc-250-gb.html",
   "title": "Final Fantasy VII Revelation exige 250 GB",
   "jpeg_sha256": "f20e3716241b5c66a37d6dd0e80dfbf7cb9e978924d4969fee698cfde2f30989",
   "caption_sha256": "666e2764976be05670ae2875d94d72ebffc8498ec40ab1b764e6bfc797e05ce0",
-  "created_at": "2026-12-12T12:08:55.218700+00:00"
+  "created_at": "2026-12-12T12:08:55.218700+00:00",
+  "facebook_media_id": "875159429020764_122147795109183523",
+  "completed_at": "2026-12-12T12:09:00.254554+00:00"
 }

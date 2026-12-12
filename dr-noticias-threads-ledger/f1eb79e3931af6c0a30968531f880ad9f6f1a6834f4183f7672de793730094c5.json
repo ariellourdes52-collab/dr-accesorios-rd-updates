@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/openai-gpt-6-3-astra-audio-video-modo-persistente.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "4779308ed63aa5f7fe9c1d2252b142e56d04ddbccf1ba4a03189bb00a669a8e0",
   "caption_sha256": "f358d6ce8137b8d0a9d25de782a34bd85ac967e2cd43477c95874f87d43acc2c",
   "created_at": "2026-12-12T23:09:05.542100+00:00",
-  "container_id": "18003580851110510"
+  "container_id": "18003580851110510",
+  "threads_media_id": "18402665275200976",
+  "completed_at": "2026-12-12T23:09:13.889724+00:00"
 }

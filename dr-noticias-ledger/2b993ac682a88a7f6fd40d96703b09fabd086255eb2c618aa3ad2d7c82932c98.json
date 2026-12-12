@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/openai-gpt-6-3-astra-audio-video-modo-persistente.html",
   "title": "OpenAI lanza GPT-6.3 Astra",
   "image_sha256": "4779308ed63aa5f7fe9c1d2252b142e56d04ddbccf1ba4a03189bb00a669a8e0",
   "caption_sha256": "cb3be741f1058351127d989c7b86d705013e8e94a48162b84867c0261a9313da",
-  "created_at": "2026-12-12T23:08:17.035895+00:00"
+  "created_at": "2026-12-12T23:08:17.035895+00:00",
+  "container_id": "18187671385429315"
 }

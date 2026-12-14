@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/samsung-galaxy-z-fold-8-parche-seguridad-diciembre-2026.html",
   "title": "Galaxy Z Fold 8 recibe 49 correcciones",
   "jpeg_sha256": "5c4b8412a7f4766737f3bc618506a364dcc03b42e866e3d00267af03a2bf7b7c",
   "caption_sha256": "291b390a6437946607ef1e758414d9ec2cde274489cff9889b2edc2f3ef2dc04",
-  "created_at": "2026-12-14T21:09:06.491985+00:00"
+  "created_at": "2026-12-14T21:09:06.491985+00:00",
+  "container_id": "18003859425110510"
 }

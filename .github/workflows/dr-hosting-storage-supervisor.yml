@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/dr-hosting-storage-supervisor.yml']
   schedule:
-    - cron: '41 1,7,13,19 * * *'
+    - cron: '11,41 * * * *'
   workflow_dispatch:
     inputs:
       apply:
@@ -55,7 +55,7 @@ jobs:
               "dr-accesorios-rd-audio-en": {"/dr-audio/index.json"},
           }
           BASE = "https://firebasehosting.googleapis.com/v1beta1/"
-          AGE = dt.timedelta(hours=48)
+          AGE = dt.timedelta(hours=2)
           MAX_TARGETS = 2
           BACKUP = Path("supervisor-backup")
           PLAN = BACKUP / "plan.json"
@@ -107,15 +107,42 @@ jobs:
           class SafetyTests(unittest.TestCase):
               def test_protect_active_and_rollback(self):
                   t = now()
-                  dates = {"a":t, "b":t-AGE, "c":t-AGE-dt.timedelta(days=1), "d":t-dt.timedelta(hours=12)}
+                  dates = {"a":t, "b":t-AGE, "c":t-AGE-dt.timedelta(days=1), "d":t-AGE/2}
                   self.assertEqual(candidates("a", set(dates), dates, t), (["a","d"],["c","b"]))
               def test_no_rollback_no_deletion(self):
                   t = now()
                   self.assertEqual(candidates("a", {"a"}, {"a":t}, t), (["a"],[]))
               def test_recent_history_not_eligible(self):
                   t = now()
-                  dates = {k:t-dt.timedelta(hours=i) for i,k in enumerate("abc")}
+                  dates = {k:t-AGE*i/3 for i,k in enumerate("abc")}
                   self.assertEqual(candidates("a", set(dates), dates, t), (["a","b"],[]))
+              def test_age_boundary(self):
+                  t = now()
+                  dates = {"a":t, "b":t-AGE/4, "c":t-AGE+dt.timedelta(seconds=1), "d":t-AGE}
+                  self.assertEqual(candidates("a", set(dates), dates, t), (["a","b"],["d"]))
+              def test_retirement_waits_for_confirmed_state(self):
+                  from unittest.mock import Mock, patch
+                  h=Mock()
+                  record={"keep":["a","b"],"finalized":["a","b","c"],"targets":{"c":{}}}
+                  pending={"keep":["a","b"],"finalized":{"a","b","c"},"versions":{"c":{"status":"FINALIZED"}}}
+                  done={"keep":["a","b"],"finalized":{"a","b"},"versions":{"c":{"status":"DELETED"}}}
+                  h.snapshot.side_effect=[pending,done]
+                  h.check_plan.return_value=done
+                  with patch.object(time,"sleep") as sleep:
+                      self.assertEqual(Hosting.wait_retired(h,"c",record),done)
+                      sleep.assert_called_once()
+                  h.check_plan.assert_called_once_with(record,allow_removed=True)
+              def test_retirement_never_accepts_pending_or_protected(self):
+                  from unittest.mock import Mock, patch
+                  h=Mock()
+                  record={"keep":["a","b"],"finalized":["a","b","c"],"targets":{"c":{}}}
+                  h.snapshot.return_value={"keep":["a","b"],"finalized":{"a","b","c"},"versions":{"c":{"status":"FINALIZED"}}}
+                  with patch.object(time,"sleep"):
+                      with self.assertRaisesRegex(RuntimeError,"retirement not confirmed"):
+                          Hosting.wait_retired(h,"c",record)
+                  h.check_plan.assert_not_called()
+                  with self.assertRaisesRegex(RuntimeError,"unsafe retirement confirmation"):
+                      Hosting.wait_retired(h,"a",record)
               def test_unknown_version_blocks(self):
                   with self.assertRaises(RuntimeError):
                       candidates("a", {"a","x"}, {"a":now()}, now())
@@ -302,6 +329,21 @@ jobs:
                   self.check_plan(record,previews)
                   (BACKUP/"verified.json").write_text(json.dumps({"site":self.site,"previews":previews,"plan_sha256":sha(PLAN.read_bytes())}),encoding="utf-8")
                   print("BACKUP_READY; NO VERSION DELETED",flush=True)
+              def wait_retired(self,v,record):
+                  # Metadata may remain FINALIZED while Firebase removes its files.
+                  # Wait read-only, never waive protected inventory checks or issue another DELETE.
+                  require(v in record["targets"] and v not in record["keep"],"unsafe retirement confirmation")
+                  for attempt in range(7):
+                      snap=self.snapshot()
+                      require(snap["keep"]==record["keep"],"live or rollback changed; stop")
+                      require(snap["finalized"]<=set(record["finalized"]),"new finalized version appeared")
+                      status=snap["versions"].get(v,{}).get("status")
+                      if status in ("DELETED","EXPIRED"):
+                          return self.check_plan(record,allow_removed=True)
+                      require(status=="FINALIZED","unexpected retirement state")
+                      print("RETIREMENT_PENDING",v,attempt+1,flush=True)
+                      if attempt<6: time.sleep(5)
+                  raise RuntimeError("retirement not confirmed; stop without further deletes")
               def retire(self):
                   require(os.environ.get("BACKUP_ARTIFACT_ID","").isdigit(),"backup artifact not confirmed")
                   record=json.loads(PLAN.read_text(encoding="utf-8"))
@@ -329,6 +371,7 @@ jobs:
                       require(self.vid(self.api("GET",self.root+"/channels/live")["release"]["version"])==record["keep"][0],"live changed")
                       self.api("DELETE",self.root+"/versions/"+v)
                       print("DELETE_ACCEPTED",v,flush=True)
+                      self.wait_retired(v,record)
                   after=self.check_plan(record,allow_removed=True)
                   require(all(after["versions"][v]["status"] in ("DELETED","EXPIRED") for v in record["targets"]),"retirement not confirmed")
                   print("SUPERVISOR_SUCCESS; protected live and rollback inventories unchanged",flush=True)

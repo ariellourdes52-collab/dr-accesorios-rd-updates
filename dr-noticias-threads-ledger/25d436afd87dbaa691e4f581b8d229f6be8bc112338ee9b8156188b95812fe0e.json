@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/caida-whatsapp-instagram-facebook-meta-14-diciembre-2026.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "5fdd87d9956e77426e48e02493e0b8fbe86cc6a1a68d5c39ea45b4fa8df65b89",
   "caption_sha256": "b615bdc6adfbe8cee5bf77542fbe6f5233d934c7671b03a43832d0ac08b06f0b",
   "created_at": "2026-12-14T16:09:22.990780+00:00",
-  "container_id": "18003832383110510"
+  "container_id": "18003832383110510",
+  "threads_media_id": "18143324998661950",
+  "completed_at": "2026-12-14T16:09:33.547264+00:00"
 }

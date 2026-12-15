@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/oracle-resultados-nube-inteligencia-artificial-diciembre-2026.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "ebe220c022244ebf49d3ac01cd71f01b84f4791fc916b3c26bea5e8690d76793",
   "caption_sha256": "da189ba3432db36c1f7091b22defd1c96675e6378bbcf8235d362f6feb06de1e",
   "created_at": "2026-12-15T23:09:14.422531+00:00",
-  "container_id": "18004025106110510"
+  "container_id": "18004025106110510",
+  "threads_media_id": "18509217301103454",
+  "completed_at": "2026-12-15T23:09:27.176323+00:00"
 }

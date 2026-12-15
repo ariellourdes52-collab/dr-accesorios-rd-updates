@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/athene-brecha-datos-personales-diciembre-2026.html",
   "title": "Athene confirma una brecha de datos",
   "image_sha256": "64d40d788cfe48e75522a7404add19175055ebe596719873b26afa00673858fa",
   "caption_sha256": "0c4e82a473dd595c81e5ed86ac33bc1aa8bebd6330ad6c7f84d39abc0a2cad3d",
   "created_at": "2026-12-15T00:08:16.573465+00:00",
-  "container_id": "18187839295429315"
+  "container_id": "18187839295429315",
+  "instagram_media_id": "18124998826966704",
+  "completed_at": "2026-12-15T00:08:26.813915+00:00"
 }

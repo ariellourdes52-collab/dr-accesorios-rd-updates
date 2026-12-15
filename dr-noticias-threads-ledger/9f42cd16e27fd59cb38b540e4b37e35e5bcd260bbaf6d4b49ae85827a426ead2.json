@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ios-27-3-siri-ai-novedades-iphone.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "d42d4078992df6b0c6ffbcea657bf3631ad099b800019ea70768e18630bb43b0",
   "caption_sha256": "4c525af8b301edd7238a4633d740642c596c709f0ede8a72bf423bc9816ae91d",
   "created_at": "2026-12-15T15:09:15.362417+00:00",
-  "container_id": "18003962277110510"
+  "container_id": "18003962277110510",
+  "threads_media_id": "18146111185621635",
+  "completed_at": "2026-12-15T15:09:27.785897+00:00"
 }

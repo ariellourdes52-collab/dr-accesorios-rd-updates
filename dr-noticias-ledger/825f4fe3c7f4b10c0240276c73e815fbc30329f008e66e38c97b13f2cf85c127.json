@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ios-27-3-siri-ai-novedades-iphone.html",
   "title": "iOS 27.3 amplía Siri AI en el iPhone",
   "image_sha256": "d42d4078992df6b0c6ffbcea657bf3631ad099b800019ea70768e18630bb43b0",
   "caption_sha256": "bb000f3e21fa1efbb4ecfd5049d594ef97c0ab5534d06d558f45842f50a70ad0",
-  "created_at": "2026-12-15T15:08:18.489345+00:00"
+  "created_at": "2026-12-15T15:08:18.489345+00:00",
+  "container_id": "18187900279429315"
 }

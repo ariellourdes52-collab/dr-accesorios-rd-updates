@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/oracle-resultados-nube-inteligencia-artificial-diciembre-2026.html",
   "title": "Oracle: su nube crece un 80 % por la IA",
   "image_sha256": "ebe220c022244ebf49d3ac01cd71f01b84f4791fc916b3c26bea5e8690d76793",
   "caption_sha256": "ea274693622d8cd4e532914b818edbde485bb7fbaca730e57d37168199e5bf7e",
   "created_at": "2026-12-15T23:08:18.106575+00:00",
-  "container_id": "18187930765429315"
+  "container_id": "18187930765429315",
+  "instagram_media_id": "18119066797857728",
+  "completed_at": "2026-12-15T23:08:39.777583+00:00"
 }

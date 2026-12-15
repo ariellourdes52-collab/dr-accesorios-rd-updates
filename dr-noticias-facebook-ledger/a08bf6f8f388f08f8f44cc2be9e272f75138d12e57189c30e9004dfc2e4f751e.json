@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/microsoft-iis-ciberataques-agencias-estados-unidos.html",
   "title": "Fallo de Microsoft: atacan agencias de EE. UU.",
   "jpeg_sha256": "d14f11d904807af5992a10d1b2329e02b0d6585c8a4d6867416de02662abd767",
   "caption_sha256": "7c853d3b345eed0b6825c818f94245aab08be84754940c99e781cbc57866d60f",
-  "created_at": "2026-12-15T19:08:51.177254+00:00"
+  "created_at": "2026-12-15T19:08:51.177254+00:00",
+  "facebook_media_id": "875159429020764_122148097881183523",
+  "completed_at": "2026-12-15T19:08:57.040942+00:00"
 }

@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/microsoft-iis-ciberataques-agencias-estados-unidos.html",
   "caption_sha256": "e2e3a1bfedb5bac6b812a31a382340012874f84d45af41fa691f7fbb65f62644",
   "image_sha256": "d14f11d904807af5992a10d1b2329e02b0d6585c8a4d6867416de02662abd767",
-  "created_at": "2026-12-15T19:09:39.790247+00:00"
+  "created_at": "2026-12-15T19:09:39.790247+00:00",
+  "x_post_id": "2132916062832181497",
+  "published_at": "2026-12-15T19:09:51.948420+00:00"
 }

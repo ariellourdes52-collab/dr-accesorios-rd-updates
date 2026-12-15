@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/judas-ken-levine-relaciones-bioshock.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "1ed9b2e4f80e6b862446ea99a8b93c15eb0a5d5d4ec744f17d331586b1a5ba4b",
   "caption_sha256": "11ba14cf24995f2a171b6d3b7bd19264d86388f8298172541c028f1406182c27",
   "created_at": "2026-12-15T12:09:16.463114+00:00",
-  "container_id": "18003943446110510"
+  "container_id": "18003943446110510",
+  "threads_media_id": "17970726375232922",
+  "completed_at": "2026-12-15T12:09:26.456956+00:00"
 }

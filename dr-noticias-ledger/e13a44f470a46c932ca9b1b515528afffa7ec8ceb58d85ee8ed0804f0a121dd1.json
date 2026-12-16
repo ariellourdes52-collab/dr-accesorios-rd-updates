@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/muse-meta-windows-descarga-permisos.html",
   "title": "Muse de Meta en Windows, descarga y permisos",
   "image_sha256": "1676e0cef02f84f6137793dc26e44d8f2dc3dd9feeffa0cced92fdd85be30a53",
   "caption_sha256": "06e7fb6f1160f9f9bce8dfb4fd2b70e866df7fd71e4b0b9b86c93f9507f5a087",
-  "created_at": "2026-12-16T23:10:09.735435+00:00"
+  "created_at": "2026-12-16T23:10:09.735435+00:00",
+  "container_id": "18188029168429315"
 }

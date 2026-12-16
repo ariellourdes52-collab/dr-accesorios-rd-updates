@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/android-canary-filtro-color-pixel.html",
   "title": "Android prueba un filtro de color en los Pixel",
   "image_sha256": "8469d4f82eaad71cadaf1606515c7ebd3aafa6d33c5b6a7a7f5d05f8160111ed",
   "caption_sha256": "1c00c54495c7a4c4f472e453f7741702b0372a50c2086598f51b4d5fef3f290a",
   "created_at": "2026-12-16T15:08:20.294908+00:00",
-  "container_id": "18187998064429315"
+  "container_id": "18187998064429315",
+  "instagram_media_id": "17995847019094558",
+  "completed_at": "2026-12-16T15:08:31.498235+00:00"
 }

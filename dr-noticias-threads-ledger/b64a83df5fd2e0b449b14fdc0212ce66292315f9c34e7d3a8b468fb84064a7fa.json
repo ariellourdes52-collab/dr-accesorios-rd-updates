@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/android-canary-filtro-color-pixel.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "8469d4f82eaad71cadaf1606515c7ebd3aafa6d33c5b6a7a7f5d05f8160111ed",
   "caption_sha256": "7a4430da4d6cd6a55d569fb499e9f939bc0d67780518b904c95babe276c5a6f4",
   "created_at": "2026-12-16T15:09:18.529315+00:00",
-  "container_id": "18004131429110510"
+  "container_id": "18004131429110510",
+  "threads_media_id": "18124281596060128",
+  "completed_at": "2026-12-16T15:09:28.580037+00:00"
 }

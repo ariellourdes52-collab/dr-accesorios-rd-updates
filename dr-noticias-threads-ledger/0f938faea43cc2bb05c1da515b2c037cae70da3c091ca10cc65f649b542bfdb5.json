@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/vampire-survivors-terraria-final-update.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "2cab854e3fb6f47b9d710678278a851d7bb6c5f33a0f52197ad12d3fbc669ada",
   "caption_sha256": "7f595d3222d9dcb20d18b2265bc75f947c62442f7a5fdbf1b09de5a88763d004",
   "created_at": "2026-12-16T12:09:03.969803+00:00",
-  "container_id": "18004112544110510"
+  "container_id": "18004112544110510",
+  "threads_media_id": "18118254698608429",
+  "completed_at": "2026-12-16T12:09:14.655360+00:00"
 }

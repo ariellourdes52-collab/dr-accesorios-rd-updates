@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/vampire-survivors-terraria-final-update.html",
   "title": "Vampire Survivors y Terraria se unen en febrero",
   "image_sha256": "2cab854e3fb6f47b9d710678278a851d7bb6c5f33a0f52197ad12d3fbc669ada",
   "caption_sha256": "3a4a3d0f0e0b0c52751b2a356432aecd7dd596f40c4b5a1b73f3be168806fda9",
-  "created_at": "2026-12-16T12:08:17.322548+00:00"
+  "created_at": "2026-12-16T12:08:17.322548+00:00",
+  "container_id": "18187981024429315"
 }

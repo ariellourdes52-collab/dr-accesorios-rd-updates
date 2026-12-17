@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/tesla-robotaxis-california-pruebas-sin-conductor.html",
   "caption_sha256": "d9970d525bf163b39c7b70dd1c1f7e5f0fb63399f78b97174bc4277e2edccba9",
   "image_sha256": "a2a78aa0337c251c2e2a65d0030325a3b72bfc30c169ff7757bcdcdefa7f9ca3",
-  "created_at": "2026-12-17T23:09:48.911768+00:00"
+  "created_at": "2026-12-17T23:09:48.911768+00:00",
+  "x_post_id": "2133701250352894147",
+  "published_at": "2026-12-17T23:09:55.232832+00:00"
 }

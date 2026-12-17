@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/hostelworld-filtracion-reservas-estafas-whatsapp.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "440fb26183c0dab1100ad7f20cae78134bd6b66e6a460385e8189cf20cad6833",
   "caption_sha256": "30e14fc5b5930517f82b8ca6d8e3b14c691c3087d0b5415f07fc3d476a83635b",
   "created_at": "2026-12-17T19:09:34.309122+00:00",
-  "container_id": "18004286130110510"
+  "container_id": "18004286130110510",
+  "threads_media_id": "18135952783908708",
+  "completed_at": "2026-12-17T19:09:45.281604+00:00"
 }

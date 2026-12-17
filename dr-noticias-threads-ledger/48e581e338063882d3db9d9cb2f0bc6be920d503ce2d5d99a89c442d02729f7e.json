@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/marathon-edicion-gratuita-evolved-marzo-2027.html",
   "title": "Marathon tendrá edición gratuita en marzo de 2027",
   "jpeg_sha256": "d9059c6218b779f5b051c25ba06fa988321e7ebdd956b58585ecea8e59a335f6",
   "caption_sha256": "06774c8ca28ab13b960d4b840e3e57535d256734314cf5a503b870cd0b9c1b55",
-  "created_at": "2026-12-17T12:09:13.699603+00:00"
+  "created_at": "2026-12-17T12:09:13.699603+00:00",
+  "container_id": "18004237851110510"
 }

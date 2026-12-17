@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/iphone-duo-vs-iphone-18-pro-ipad-mini.html",
   "title": "iPhone Duo frente al iPhone 18 Pro y al iPad mini",
   "jpeg_sha256": "be1543e1ee727266e37d80188e05530eb2b3f22c1f782bf1256b283715ec3fac",
   "caption_sha256": "57554acbef9a669870cb152775751cdb3e3d1ba5d793dcdbc373768005e9bcea",
-  "created_at": "2026-12-17T15:08:57.492679+00:00"
+  "created_at": "2026-12-17T15:08:57.492679+00:00",
+  "facebook_media_id": "875159429020764_122148260901183523",
+  "completed_at": "2026-12-17T15:09:03.831495+00:00"
 }

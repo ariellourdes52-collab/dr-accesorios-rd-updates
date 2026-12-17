@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/iphone-duo-vs-iphone-18-pro-ipad-mini.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "be1543e1ee727266e37d80188e05530eb2b3f22c1f782bf1256b283715ec3fac",
   "caption_sha256": "774839ca99737ba3bcf579a5278dafbc42b5e17f71576e79ee01cb085fbd4a07",
   "created_at": "2026-12-17T15:09:24.283744+00:00",
-  "container_id": "18004259616110510"
+  "container_id": "18004259616110510",
+  "threads_media_id": "18157833391549605",
+  "completed_at": "2026-12-17T15:09:35.060843+00:00"
 }

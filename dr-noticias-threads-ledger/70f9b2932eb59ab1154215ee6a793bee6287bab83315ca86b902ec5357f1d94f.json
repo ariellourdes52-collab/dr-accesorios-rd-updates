@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/tesla-robotaxis-california-pruebas-sin-conductor.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "a2a78aa0337c251c2e2a65d0030325a3b72bfc30c169ff7757bcdcdefa7f9ca3",
   "caption_sha256": "120f2040498305cbc0fb9aaeaae95cdacd0bdb57ca8b614706067bde7f0e67d9",
   "created_at": "2026-12-17T23:09:26.898413+00:00",
-  "container_id": "18004314417110510"
+  "container_id": "18004314417110510",
+  "threads_media_id": "18127079983820584",
+  "completed_at": "2026-12-17T23:09:38.962942+00:00"
 }

@@ -129,9 +129,27 @@ jobs:
           restore-keys: |
             dr-audio-chunks-
 
+      - name: Restore shared recent Blogger snapshot
+        if: steps.hosting-guard.outputs.deferred != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .dr-audio-blogger/recent.json
+          key: dr-audio-blogger-recent-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dr-audio-blogger-recent-v1-
+
+      - name: Restore shared Blogger cooldown
+        if: steps.hosting-guard.outputs.deferred != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .dr-audio-blogger/cooldown.json
+          key: dr-audio-blogger-cooldown-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dr-audio-blogger-cooldown-v1-
+
       - name: Generate missing shared audio and preserve history
+        id: generate-audio
         if: steps.hosting-guard.outputs.deferred != 'true'
         env:
+          DR_AUDIO_BLOGGER_STATE_DIR: .dr-audio-blogger
           GEMINI_API_KEY_DR_AUDIO: '${{ secrets.GEMINI_API_KEY_DR_AUDIO }}'
           EVENT_NAME: '${{ github.event_name }}'
           EVENT_SCHEDULE: '${{ github.event.schedule }}'
@@ -171,17 +189,34 @@ jobs:
             exit 2
           fi
 
+          SCAN_POSTS=20
+          if (( BACKFILL > 0 )); then SCAN_POSTS=500; fi
+
           echo "Historical backfill budget for this run: $BACKFILL"
           echo "Opportunistic backfill mode: ${OPPORTUNISTIC:-off}"
 
           python scripts/generate_shared_dr_audio.py \
             --output dr_audio_build \
-            --scan-posts 500 \
+            --scan-posts "$SCAN_POSTS" \
             --backfill-count "$BACKFILL" \
             $OPPORTUNISTIC
 
+      - name: Save shared recent Blogger snapshot
+        if: always() && steps.generate-audio.outputs.blogger_snapshot_saved == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .dr-audio-blogger/recent.json
+          key: dr-audio-blogger-recent-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save shared Blogger cooldown
+        if: always() && steps.generate-audio.outputs.blogger_cooldown_saved == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .dr-audio-blogger/cooldown.json
+          key: dr-audio-blogger-cooldown-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Deploy DR Audio preserving all other Hosting files
-        if: steps.hosting-guard.outputs.deferred != 'true'
+        if: steps.hosting-guard.outputs.deferred != 'true' && steps.generate-audio.outputs.blogger_deferred != 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DR_ACCESORIOS_RD }}'
         run: python scripts/deploy_shared_dr_audio.py dr_audio_build
@@ -219,7 +254,7 @@ jobs:
           key: ${{ steps.quota-key.outputs.key }}
 
       - name: Summary
-        if: success() && steps.hosting-guard.outputs.deferred == 'false'
+        if: success() && steps.hosting-guard.outputs.deferred == 'false' && steps.generate-audio.outputs.blogger_deferred != 'true'
         shell: bash
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"

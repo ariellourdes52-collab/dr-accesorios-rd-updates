@@ -233,9 +233,27 @@ jobs:
           key: dr-audio-en-translations-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             dr-audio-en-translations-
+      - name: Restore shared recent Blogger snapshot
+        if: steps.hosting-guard.outputs.deferred != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .dr-audio-blogger/recent.json
+          key: dr-audio-blogger-recent-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dr-audio-blogger-recent-v1-
+
+      - name: Restore shared Blogger cooldown
+        if: steps.hosting-guard.outputs.deferred != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .dr-audio-blogger/cooldown.json
+          key: dr-audio-blogger-cooldown-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dr-audio-blogger-cooldown-v1-
+
       - name: Generate ONE English narration; Spanish READ ONLY
+        id: generate-audio
         if: steps.hosting-guard.outputs.deferred != 'true'
         env:
+          DR_AUDIO_BLOGGER_STATE_DIR: .dr-audio-blogger
           GEMINI_API_KEY_DR_AUDIO_EN: '${{ secrets.GEMINI_API_KEY_DR_AUDIO_EN }}'
           GITHUB_REF: '${{ github.ref }}'
           EVENT_NAME: '${{ github.event_name }}'
@@ -269,6 +287,20 @@ jobs:
             --scan-posts "$SCAN_POSTS" \
             --historical-backfill "$BACKFILL" \
             $OPPORTUNISTIC
+      - name: Save shared recent Blogger snapshot
+        if: always() && steps.generate-audio.outputs.blogger_snapshot_saved == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .dr-audio-blogger/recent.json
+          key: dr-audio-blogger-recent-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save shared Blogger cooldown
+        if: always() && steps.generate-audio.outputs.blogger_cooldown_saved == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .dr-audio-blogger/cooldown.json
+          key: dr-audio-blogger-cooldown-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Save validated English translations for future Gemini 503/TTS recovery
         if: always() && hashFiles('.dr-audio-english-translations/*.en.txt') != ''
         uses: actions/cache/save@v4
@@ -291,7 +323,7 @@ jobs:
         id: prepared
         shell: bash
         run: |
-          if [[ "${{ steps.hosting-guard.outputs.deferred }}" == "true" ]]; then
+          if [[ "${{ steps.hosting-guard.outputs.deferred }}" == "true" || "${{ steps.generate-audio.outputs.blogger_deferred }}" == "true" ]]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
           elif [[ -s "dr_audio_english_build/dr-audio/index.json" ]]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"

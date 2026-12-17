@@ -17,6 +17,7 @@ import tempfile
 import time
 import wave
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
@@ -42,6 +43,9 @@ LATEST_REQUIRED = 5
 MAX_BACKFILL_PER_RUN = 5
 MAX_LIBRARY_ENTRIES = 1500
 PAGE_SIZE = 50
+RECENT_FEED_POSTS = 20
+BLOGGER_SNAPSHOT_TTL = 300
+BLOGGER_MIN_COOLDOWN = 900
 USER_AGENT = "DRAccesoriosRD-AudioGenerator/3.0.7"
 TTS_REQUEST_TIMEOUT_MS = 600_000
 TTS_HARD_TIMEOUT_SECONDS = 600
@@ -151,8 +155,70 @@ def parse_entry(entry: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+class BloggerFeedDeferred(RuntimeError):
+    """The feed is rate-limited; generation must stop without publishing."""
+
+
+def blogger_feed_output(name: str) -> None:
+    if out := os.environ.get("GITHUB_OUTPUT"):
+        with Path(out).open("a", encoding="utf-8") as handle:
+            handle.write(f"{name}=true\n")
+
+
+def read_blogger_state(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_blogger_state(path: Path, data: dict[str, Any], output: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
+    blogger_feed_output(output)
+
+
+def blogger_retry_until(retry_after: str, now: float) -> float:
+    try:
+        when = now + int(retry_after)
+    except ValueError:
+        try:
+            parsed = parsedate_to_datetime(retry_after)
+            when = parsed.replace(tzinfo=parsed.tzinfo or timezone.utc).timestamp()
+        except (ValueError, TypeError, OverflowError):
+            when = now
+    return max(when, now + BLOGGER_MIN_COOLDOWN)
+
+
+def report_blogger_deferred(error: BloggerFeedDeferred) -> None:
+    print(f"DR Audio deferred: {error}. Existing audio left unchanged.", flush=True)
+    blogger_feed_output("blogger_deferred")
+
+
 def parse_feed(scan_posts: int) -> list[dict[str, Any]]:
     scan_posts = max(LATEST_REQUIRED, scan_posts)
+    state = os.environ.get("DR_AUDIO_BLOGGER_STATE_DIR")
+    state_dir = Path(state) if state else None
+    if state_dir is not None:
+        until = read_blogger_state(state_dir / "cooldown.json").get("until")
+        if isinstance(until, (int, float)) and until > time.time():
+            raise BloggerFeedDeferred("shared Blogger 429 cooldown is active")
+        if scan_posts == RECENT_FEED_POSTS:
+            snapshot = read_blogger_state(state_dir / "recent.json")
+            fetched_at = snapshot.get("fetched_at")
+            articles = snapshot.get("articles")
+            if (isinstance(fetched_at, (int, float))
+                    and 0 <= time.time() - fetched_at < BLOGGER_SNAPSHOT_TTL
+                    and isinstance(articles, list) and len(articles) == RECENT_FEED_POSTS
+                    and all(isinstance(a, dict) and a.get("url") and a.get("text")
+                            and isinstance(a.get("voiceHashes"), dict)
+                            and isinstance(a.get("audioIds"), dict) for a in articles)):
+                print("Using recent shared Blogger snapshot.", flush=True)
+                return articles
+
     result: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
     start_index = 1
@@ -166,9 +232,15 @@ def parse_feed(scan_posts: int) -> list[dict[str, Any]]:
                 "max-results": requested,
                 "start-index": start_index,
             },
-            headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache"},
+            headers={"User-Agent": USER_AGENT},
             timeout=30,
         )
+        if response.status_code == 429:
+            until = blogger_retry_until(response.headers.get("Retry-After", ""), time.time())
+            if state_dir is not None:
+                write_blogger_state(state_dir / "cooldown.json", {"until": until},
+                                    "blogger_cooldown_saved")
+            raise BloggerFeedDeferred(f"Blogger returned HTTP 429 at feed offset {start_index}")
         response.raise_for_status()
         entries = (((response.json().get("feed") or {}).get("entry")) or [])
         if not entries:
@@ -190,6 +262,10 @@ def parse_feed(scan_posts: int) -> list[dict[str, Any]]:
 
         start_index += len(entries)
 
+    if state_dir is not None and scan_posts == RECENT_FEED_POSTS and len(result) == RECENT_FEED_POSTS:
+        write_blogger_state(state_dir / "recent.json",
+                            {"fetched_at": time.time(), "articles": result},
+                            "blogger_snapshot_saved")
     return result
 
 
@@ -870,7 +946,11 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    feed = parse_feed(args.scan_posts)
+    try:
+        feed = parse_feed(args.scan_posts)
+    except BloggerFeedDeferred as error:
+        report_blogger_deferred(error)
+        return
     if not feed:
         raise RuntimeError("Blogger feed returned no usable posts")
 

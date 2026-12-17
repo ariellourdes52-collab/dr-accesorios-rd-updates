@@ -22,6 +22,7 @@ from dr_audio_retention import RETENTION_MONTHS, retain_recent_entries
 from generate_shared_dr_audio import (
     MODEL, LATEST_REQUIRED, RENDER_MODEL, VOICE_CONFIGS, canonical_url,
     load_live_index, parse_feed, wav_to_m4a,
+    BloggerFeedDeferred, report_blogger_deferred,
     quota_exhausted_error, daily_quota_exhausted_error,
     next_gemini_daily_reset_iso, parse_blocked_until, tts_timeout_error,
 )
@@ -392,7 +393,11 @@ def main() -> None:
     if not spanish.get("entries"):
         raise RuntimeError("Spanish catalog unavailable; skip English")
     english = load_english_index()
-    feed = parse_feed(args.scan_posts)
+    try:
+        feed = parse_feed(args.scan_posts)
+    except BloggerFeedDeferred as error:
+        report_blogger_deferred(error)
+        return
     historical = bool(args.historical_backfill)
     article = eligible_article(feed, spanish, english, historical_backfill=historical)
     if article is None:

@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/tesla-robotaxis-california-pruebas-sin-conductor.html",
   "title": "Tesla pide probar robotaxis en California",
   "image_sha256": "a2a78aa0337c251c2e2a65d0030325a3b72bfc30c169ff7757bcdcdefa7f9ca3",
   "caption_sha256": "5c0e4447941cabf2172fcbe3991ce19d416f7c7a1237ad8c5c58f89d020a50bc",
-  "created_at": "2026-12-17T23:08:27.991992+00:00"
+  "created_at": "2026-12-17T23:08:27.991992+00:00",
+  "container_id": "18188106679429315"
 }

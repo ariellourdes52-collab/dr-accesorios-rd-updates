@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/tiktok-multa-union-europea-diseno-adictivo.html",
   "title": "La UE multa a TikTok por su diseño adictivo",
   "image_sha256": "18c2c7276f21ea89d7559c10d9adb9aab8eae9ac67c86a01f85a3e4b6537bb87",
   "caption_sha256": "6fdaafb78f706cb950542be5a724626ec6331c7e5f5af4899213db37906d31c2",
   "created_at": "2026-12-18T19:08:33.311249+00:00",
-  "container_id": "18188179042429315"
+  "container_id": "18188179042429315",
+  "instagram_media_id": "18024749243961292",
+  "completed_at": "2026-12-18T19:08:45.151344+00:00"
 }

@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/outlast-pelicula-neon-guion-jt-petty.html",
   "caption_sha256": "60d379cd59289ff903ab3da9523ced2003eea6b5a6f2b359c0d999c10ec51e9e",
   "image_sha256": "ff8aee13c39d462e07d7ef6c67903df9f0ee7bf1ef62c2c512879c90e8efd556",
-  "created_at": "2026-12-18T12:10:25.993261+00:00"
+  "created_at": "2026-12-18T12:10:25.993261+00:00",
+  "x_post_id": "2133897699418427731",
+  "published_at": "2026-12-18T12:10:32.307905+00:00"
 }

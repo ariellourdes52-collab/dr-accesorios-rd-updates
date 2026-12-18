@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/outlast-pelicula-neon-guion-jt-petty.html",
   "title": "Outlast llega al cine con Neon y su guionista",
   "jpeg_sha256": "ff8aee13c39d462e07d7ef6c67903df9f0ee7bf1ef62c2c512879c90e8efd556",
   "caption_sha256": "85435e6027cb87ab5c647a4d900092ffe9e503d8b1f7384e2df21eecfa46a7d5",
-  "created_at": "2026-12-18T12:09:33.351339+00:00"
+  "created_at": "2026-12-18T12:09:33.351339+00:00",
+  "container_id": "18004397541110510"
 }

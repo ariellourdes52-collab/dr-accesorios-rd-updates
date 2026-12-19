@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/freshbooks-interrupcion-seguridad-facturas-pagos.html",
   "title": "Por qué FreshBooks desconectó sus sistemas",
   "jpeg_sha256": "dad9a4a7d7b8a262fdf32c3d0f90d56d0a63c240242c5892b5fb8c4de3075a4f",
   "caption_sha256": "00ad2ee590e6fec0311a8640415b460fd808bb9e68de93c44e4e9d9cd45a3b2e",
-  "created_at": "2026-12-19T19:08:57.520149+00:00"
+  "created_at": "2026-12-19T19:08:57.520149+00:00",
+  "facebook_media_id": "875159429020764_122148453693183523",
+  "completed_at": "2026-12-19T19:09:02.240834+00:00"
 }

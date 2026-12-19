@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/gemini-mensajes-google-android-historial-privacidad.html",
   "title": "Gemini ya busca en Mensajes de Google en EE. UU.",
   "image_sha256": "84c6b90758323008d4edb512774e70e3bdbdb440e1410e6bf5d9bd35626752d9",
   "caption_sha256": "3f1b8bfcb8b23e0b744c23af19cfe4adc3126cfc81fd6f24a41b94b42ce0f144",
   "created_at": "2026-12-19T15:08:19.749642+00:00",
-  "container_id": "18188245873429315"
+  "container_id": "18188245873429315",
+  "instagram_media_id": "18140617567671613",
+  "completed_at": "2026-12-19T15:08:29.133386+00:00"
 }

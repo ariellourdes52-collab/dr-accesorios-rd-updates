@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/freshbooks-interrupcion-seguridad-facturas-pagos.html",
   "caption_sha256": "0ae3ae81983dd64a30aba9f85a9ec03a5dbe3c0b1125e89343a7f9fd3e02707e",
   "image_sha256": "dad9a4a7d7b8a262fdf32c3d0f90d56d0a63c240242c5892b5fb8c4de3075a4f",
-  "created_at": "2026-12-19T19:09:47.937433+00:00"
+  "created_at": "2026-12-19T19:09:47.937433+00:00",
+  "x_post_id": "2134365626474938481",
+  "published_at": "2026-12-19T19:09:54.862883+00:00"
 }

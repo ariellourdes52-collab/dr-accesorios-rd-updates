@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/verdun-tregua-navidad-1914-futbol-pc.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "564e7161596af105d8caf9d0b995c89b590a610030346bf49030f40a1a0dd348",
   "caption_sha256": "a78b25ad22b8236cc732d472cf27e741400395ceb3e2fdc3f1c90c924b87836c",
   "created_at": "2026-12-19T12:09:20.488132+00:00",
-  "container_id": "18004628028110510"
+  "container_id": "18004628028110510",
+  "threads_media_id": "18136826983689477",
+  "completed_at": "2026-12-19T12:09:31.156320+00:00"
 }

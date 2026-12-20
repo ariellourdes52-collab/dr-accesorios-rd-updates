@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/como-verificar-alerta-filtracion-datos-republica-dominicana.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "2044ecb7f15b2c95db4ead75f764c0ca02b8c76741c70623432c22362135aae7",
   "caption_sha256": "5b134dd593b9785284f1d07a72b98e0802e877ddd68f5805810e19f40de18c6e",
   "created_at": "2026-12-20T19:09:25.037797+00:00",
-  "container_id": "18004981347110510"
+  "container_id": "18004981347110510",
+  "threads_media_id": "17885395320543484",
+  "completed_at": "2026-12-20T19:09:38.104301+00:00"
 }

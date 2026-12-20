@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/como-localizar-maleta-iphone-airtag-android-find-hub.html",
   "title": "Cómo localizar tu maleta con iPhone o Android",
   "jpeg_sha256": "49b9320a194c7b6a2cd1d2ed9fc851c069937b30df72f22be2fe77acee78f894",
   "caption_sha256": "254122a1fb1a118eaf7b25365204afcbbc02c8113d035f3cfd78032c8a68e520",
-  "created_at": "2026-12-20T15:18:44.889995+00:00"
+  "created_at": "2026-12-20T15:18:44.889995+00:00",
+  "facebook_media_id": "875159429020764_122148534393183523",
+  "completed_at": "2026-12-20T15:18:49.864711+00:00"
 }

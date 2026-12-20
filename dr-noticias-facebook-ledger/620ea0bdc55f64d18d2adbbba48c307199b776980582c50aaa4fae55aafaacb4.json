@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/como-verificar-alerta-filtracion-datos-republica-dominicana.html",
   "title": "Cómo verificar una alerta de filtración en RD",
   "jpeg_sha256": "2044ecb7f15b2c95db4ead75f764c0ca02b8c76741c70623432c22362135aae7",
   "caption_sha256": "9b1cfde00a0ec98c2b99c79dee072bf51e27c2daf9130aabeab2f01acb323466",
-  "created_at": "2026-12-20T19:08:48.568941+00:00"
+  "created_at": "2026-12-20T19:08:48.568941+00:00",
+  "facebook_media_id": "875159429020764_122148548745183523",
+  "completed_at": "2026-12-20T19:08:55.471331+00:00"
 }

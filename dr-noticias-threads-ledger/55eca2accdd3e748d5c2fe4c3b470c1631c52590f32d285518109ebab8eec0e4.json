@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/como-localizar-maleta-iphone-airtag-android-find-hub.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "49b9320a194c7b6a2cd1d2ed9fc851c069937b30df72f22be2fe77acee78f894",
   "caption_sha256": "e8190d76ddf606fe5dd7eabed8ac89f3034784869d3b316791fd9a99033f00fa",
   "created_at": "2026-12-20T15:19:27.881982+00:00",
-  "container_id": "18004940736110510"
+  "container_id": "18004940736110510",
+  "threads_media_id": "18078129548777721",
+  "completed_at": "2026-12-20T15:19:37.563786+00:00"
 }

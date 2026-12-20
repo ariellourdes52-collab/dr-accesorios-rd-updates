@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/grok-build-mac-virtual-probar-app-ios-simulador-iphone.html",
   "title": "Grok Build para iOS. Cómo probar tu app en Mac",
   "image_sha256": "9e230f6e96567fd111bf91cccfde4ef37c78535411f1f72433380be2fb1d6c87",
   "caption_sha256": "fc9c15f2de89ce11d7991a8ac7ce27484e95e8323b36ffead5943bb71d6b9e19",
-  "created_at": "2026-12-20T23:08:26.403072+00:00"
+  "created_at": "2026-12-20T23:08:26.403072+00:00",
+  "container_id": "18188376304429315"
 }

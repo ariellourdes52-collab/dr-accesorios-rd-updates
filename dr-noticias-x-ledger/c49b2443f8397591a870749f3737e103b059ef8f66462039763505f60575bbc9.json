@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/prestamo-no-reconocido-rd-consulta-crediticia-prousuario.html",
   "caption_sha256": "6729e39b24fafdfe62fa317fbd764eb8f2f184414036acf6fc90db874d769852",
   "image_sha256": "7263089a1f3b505f047b1cea65d4203bd26652bc0c902346cc8ac11f6eb81be1",
-  "created_at": "2026-12-21T19:09:52.826217+00:00"
+  "created_at": "2026-12-21T19:09:52.826217+00:00",
+  "x_post_id": "2135090429410566253",
+  "published_at": "2026-12-21T19:10:01.308713+00:00"
 }

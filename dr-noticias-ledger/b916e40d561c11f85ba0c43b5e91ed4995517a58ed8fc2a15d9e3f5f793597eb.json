@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/prestamo-no-reconocido-rd-consulta-crediticia-prousuario.html",
   "title": "¿Un préstamo a tu nombre en RD? Cómo reclamar",
   "image_sha256": "7263089a1f3b505f047b1cea65d4203bd26652bc0c902346cc8ac11f6eb81be1",
   "caption_sha256": "da1ef67ce255e02680eccfc6172a16d491b94075e33169fb0731a44147cb29ff",
   "created_at": "2026-12-21T19:08:26.020469+00:00",
-  "container_id": "18188439574429315"
+  "container_id": "18188439574429315",
+  "instagram_media_id": "18083869511723987",
+  "completed_at": "2026-12-21T19:08:37.921008+00:00"
 }

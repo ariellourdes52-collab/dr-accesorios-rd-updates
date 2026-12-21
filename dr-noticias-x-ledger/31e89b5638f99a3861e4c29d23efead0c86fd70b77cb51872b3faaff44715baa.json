@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/switch-2-liberar-espacio-sin-perder-partidas.html",
   "caption_sha256": "9c4cc34eb2d048988c169fd7937e41c1c88f13882251bc2b3e9f7dfd0e64ec98",
   "image_sha256": "9e5e2849230bdc15b3d3f0050170ecd2c033dd7d972fca82cf2bc39d9fcd25ca",
-  "created_at": "2026-12-21T12:09:59.357678+00:00"
+  "created_at": "2026-12-21T12:09:59.357678+00:00",
+  "x_post_id": "2134984746148975050",
+  "published_at": "2026-12-21T12:10:04.472275+00:00"
 }

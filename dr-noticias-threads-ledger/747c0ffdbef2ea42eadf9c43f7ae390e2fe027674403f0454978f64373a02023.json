@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/google-ia-trafico-blogger-medir-clics-search-console.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "757a9d1da0f3ce92e4dfd0fe7243d9f261000eadfbdfef6569213442fee2a088",
   "caption_sha256": "f47479d28a4683ab25cc47535b5971115e08bffc79fbbdb3d6a42e048b7be3da",
   "created_at": "2026-12-22T23:09:23.283577+00:00",
-  "container_id": "18005557218110510"
+  "container_id": "18005557218110510",
+  "threads_media_id": "18174728179474557",
+  "completed_at": "2026-12-22T23:09:36.625047+00:00"
 }

@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/lastpass-phishing-limolane-alerta-falsa-contrasena-maestra.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "1595b0a467cb020929770e17b32145c9fde7512dfe122e86c1b746b3429dabc7",
   "caption_sha256": "447618eb3645cc712d8fe9465f6e14f387fae0f726abbf3bbf1661f0f8d8d63e",
   "created_at": "2026-12-22T19:09:23.046192+00:00",
-  "container_id": "18005509542110510"
+  "container_id": "18005509542110510",
+  "threads_media_id": "18174608011467630",
+  "completed_at": "2026-12-22T19:09:39.408225+00:00"
 }

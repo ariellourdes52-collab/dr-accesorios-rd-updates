@@ -137,3 +137,13 @@ class Reviewed(unittest.TestCase):
         self.send.return_value=(0,0)
         self.assertEqual(self.push(),0)
         self.assertEqual(self.meta,{})
+
+    def test_confirmed_gfz_without_event_type(self):
+        agency = b"<creationInfo><agencyID>GFZ</agencyID></creationInfo>"
+        raw = XML.replace(b"<type>earthquake</type>",agency).replace(b"<mag>",agency+b"<mag>")
+        self.assertIsNone(w.reviewed(raw,self.e))
+        raw = raw.replace(b"</origin>",b"<evaluationStatus>confirmed</evaluationStatus></origin>")
+        self.assertEqual(w.reviewed(raw,self.e),self.e)
+        self.assertIsNone(w.reviewed(raw.replace(b"manual",b"automatic"),self.e))
+        self.assertIsNone(w.reviewed(raw.replace(b"confirmed",b"rejected"),self.e))
+        self.assertIsNone(w.reviewed(raw.replace(b"<description>",b"<type>explosion</type><description>"),self.e))

@@ -20,7 +20,9 @@ def reviewed(data, record):
     if len(events)!=1 or events[0].get("publicID","").split("/")[-1] != uid:
         return None
     event = events[0]
-    if event.findtext("type")!="earthquake":
+    # GFZ can omit the event type on reviewed solutions (gfz2025uoyy).
+    kind = event.findtext("type")
+    if kind not in (None, "earthquake"):
         return None
     place = next((d.findtext("text","") for d in event.findall("description")
                   if "dominican republic" in d.findtext("text","").casefold()), None)
@@ -35,6 +37,10 @@ def reviewed(data, record):
     if origin is None or mag is None or mag.findtext("originID")!=origin.get("publicID"):
         return None
     if origin.findtext("evaluationMode")!="manual" or origin.findtext("evaluationStatus") in ("rejected","preliminary"):
+        return None
+    if kind is None and (origin.findtext("evaluationStatus") not in ("confirmed","reviewed","final")
+                         or event.findtext("creationInfo/agencyID") != "GFZ"
+                         or mag.findtext("creationInfo/agencyID") != "GFZ"):
         return None
     if origin.findtext("creationInfo/agencyID")!="GFZ":
         return None

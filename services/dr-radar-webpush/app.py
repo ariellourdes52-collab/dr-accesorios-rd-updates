@@ -56,6 +56,7 @@ _content_session = requests.Session()
 _feed_ok = {"main": None, "seismic": None}
 _emsc_health = {"lastOk": None, "attempts": 0, "error": None}
 _stop = threading.Event()
+_gfz = None
 _shadow = None
 _firebase_jwks = PyJWKClient(FIREBASE_JWKS_URL)
 _github_jwks = PyJWKClient(GITHUB_OIDC_JWKS_URL)
@@ -206,6 +207,8 @@ class _CycleEMSC:
                 try:
                     if _shadow is not None:
                         _shadow.record("http", events)
+                    if _gfz is not None:
+                        _gfz.note("emsc", events)
                 except Exception:
                     pass  # Timing telemetry must never retry a catalogue read.
                 return self
@@ -617,6 +620,13 @@ def _monitor_cycles(pool, seismic_session, emsc_session, wake=None) -> None:
             alerts = None
         official = [a for a in (alerts or []) if a.get("_origin") == "seismic"]
 
+        if globals().get("_gfz") is not None:
+            try:
+                _gfz.note("usgs", [dict(q, id=a.get("id", "")) for a in official
+                                   if isinstance(q := a.get("earthquake"), dict) and q.get("source") == "USGS"])
+            except Exception:
+                pass
+
         def catalogue():
             if pending is None:
                 return None
@@ -779,6 +789,7 @@ def health():
         drAndroidEmscFcmMode=os.environ.get('DR_ANDROID_EMSC_FCM_MODE', 'off'),
         lastAgendaPollOk=get_meta("last_agenda_poll_ok"),
         emscRead=_emsc_health,
+        geofon=_gfz.health() if _gfz is not None else None,
         emscShadow=_shadow.health() if _shadow is not None else None,
         feedReadOk=_feed_ok.copy(),
         pollSeconds=RADAR_POLL_SECONDS,
@@ -937,3 +948,12 @@ if os.environ.get("DISABLE_MONITOR", "0") != "1":
             print("[emsc-observe] unavailable " + type(exc).__name__, flush=True)
     threading.Thread(target=monitor_loop, name="dr-radar-webpush-monitor", daemon=True).start()
     threading.Thread(target=content_loop, name="dr-content-monitor", daemon=True).start()
+
+    if _shadow is not None and _shadow.accelerate and os.environ.get("GEOFON_WAKE", "1") == "1":
+        try:
+            from geofon import Observer
+            _gfz = Observer(_shadow.signal.set)
+            threading.Thread(target=_gfz.run, args=(_stop,), name="geofon-observe", daemon=True).start()
+        except Exception as exc:
+            _gfz = None
+            print("[geofon] unavailable " + type(exc).__name__, flush=True)

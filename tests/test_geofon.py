@@ -66,3 +66,74 @@ class GeoTests(unittest.TestCase):
         stop.wait.assert_called_once_with(180)
         self.assertEqual(self.obs.health()["error"],"429")
         self.wake.assert_not_called()
+
+import gfz_web as w
+from web_seismic_dedup import dispatch_feed, skip_direct
+import early_seismic
+import json
+
+XML = b"""<q:quakeml xmlns:q="http://quakeml.org/xmlns/quakeml/1.2"><eventParameters>
+<event publicID="smi:org/event/gfz2025uoyy"><type>earthquake</type>
+<description><text>Dominican Republic Region</text></description>
+<preferredOriginID>o1</preferredOriginID><preferredMagnitudeID>m1</preferredMagnitudeID>
+<origin publicID="o1"><evaluationMode>manual</evaluationMode>
+<creationInfo><agencyID>GFZ</agencyID></creationInfo>
+<time><value>2025-01-01T00:00:00Z</value></time><latitude><value>18.5</value></latitude>
+<longitude><value>-70</value></longitude></origin>
+<magnitude publicID="m1"><originID>o1</originID><mag><value>4.5</value></mag></magnitude>
+</event></eventParameters></q:quakeml>"""
+
+
+class Reviewed(unittest.TestCase):
+    def setUp(self):
+        self.now = 1735689600000
+        self.e = dict(id="gfz2025uoyy",eventTime=self.now,latitude=18.5,longitude=-70,magnitude=4.5)
+        self.meta = {}
+        self.send = Mock(return_value=(1,0))
+
+    def push(self):
+        return w.dispatch([self.e],self.meta.get,self.meta.__setitem__,self.send,self.now)
+
+    def test_manual(self):
+        self.assertEqual(w.reviewed(XML,self.e), self.e)
+
+    def test_reject(self):
+        for before,after in [(b"GFZ",b"OTHER"),(b"manual",b"automatic"),(b"Dominican Republic",b"other"),
+                             (b"earthquake",b"explosion"),(b"4.5",b"3.3"),(b"gfz2025",b"gfz2026"),
+                             (b"18.5",b"17.3"),(b"00:00:00",b"00:00:03")]:
+            self.assertIsNone(w.reviewed(XML.replace(before,after),self.e))
+
+    def test_baseline_no_push(self):
+        session = MagicMock()
+        r = session.get.return_value.__enter__.return_value
+        r.status_code = 200
+        r.iter_content.return_value = [XML]
+        o = Observer(Mock())
+        o.check(session,[self.e],True)
+        self.assertEqual(o.health()["probe"],"reviewed")
+        self.assertFalse(o.ready)
+        o.wake.assert_not_called()
+
+    def test_first_and_restart(self):
+        self.assertEqual(self.push(),1)
+        self.assertEqual(self.push(),0)
+        self.send.assert_called_once()
+        self.assertIn("GEOFON", self.send.call_args.args[0]["body"])
+        self.assertTrue(skip_direct(dict(self.e,id="e1"),self.meta.get,self.now))
+        official = dict(id="earthquake-usgs-u1",earthquake=dict(self.e,source="USGS"))
+        dispatch_feed([official],set(),lambda a:a["id"],self.send,self.meta.get,self.meta.__setitem__,self.now)
+        self.send.assert_called_once()
+        self.assertTrue(skip_direct(dict(self.e,id="e1"),self.meta.get,self.now))
+
+    def test_emsc_first(self):
+        self.meta[early_seismic.STATE_KEY] = json.dumps(dict(version=1,events=[dict(self.e,id="e1",sent=True)]))
+        self.assertEqual(self.push(),0)
+
+    def test_aged_out(self):
+        self.now += w.AGE+1
+        self.assertEqual(self.push(),0)
+
+    def test_not_delivered(self):
+        self.send.return_value=(0,0)
+        self.assertEqual(self.push(),0)
+        self.assertEqual(self.meta,{})

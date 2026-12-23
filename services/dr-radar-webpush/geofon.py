@@ -1,5 +1,6 @@
-"""GEOFON observation only: request a standard check, never create alerts."""
+"""Regional GEOFON observer with isolated Web Push review."""
 from datetime import datetime, timezone
+import os
 import threading
 import time
 import requests
@@ -30,7 +31,7 @@ def parse(body):
         lat, lon, mag = (float(row[k]) for k in ("latitude", "longitude", "magnitude"))
         if 17 <= lat <= 21 and -73 <= lon <= -67 and 4 <= mag < 10:
             events.append(dict(id=uid, eventTime=int(dt.timestamp()*1000),
-                               latitude=lat, longitude=lon, magnitude=mag))
+                               latitude=lat, longitude=lon, magnitude=mag, place=row.get("eventlocationname","")))
     return events
 
 
@@ -59,11 +60,15 @@ def matches(a, b):
 
 class Observer:
     def __init__(self, wake):
+        self.web = os.getenv("GEOFON_WEB", "1") == "1"
+        self.ready = {}
+        self.checked = {}
+        self.started = int(time.time()*1000)
         self.wake = wake
         self.lock = threading.Lock()
         self.seen = {src: {} for src in ("gfz", "emsc", "usgs")}
         self.paired = set()
-        self.stats = dict(mode="check-only", lastOk=None, error=None, errors=0,
+        self.stats = dict(mode="reviewed-web" if self.web else "check-only", intervalSec=15, reviewErrors=0, probe=None, webSent=0, lastOk=None, error=None, errors=0,
                           baselineRows=None, signals=0, polls=0, eligible=0)
         for src in ("emsc", "usgs"):
             self.stats[src] = dict(pairs=0, gfzFirst=0, lastLeadSec=None)
@@ -122,13 +127,73 @@ class Observer:
                     s.update(pairs=s["pairs"]+1, gfzFirst=s["gfzFirst"]+int(lead>0),
                              lastLeadSec=round(lead,3))
 
+    def check(self, session, rows, baseline):
+        from gfz_web import AGE, ID, reviewed
+        now = int(time.time()*1000)
+        with self.lock:
+            self.ready = {k:v for k,v in self.ready.items() if now-v["eventTime"] <= AGE}
+        for row in rows:
+            uid = row["id"]
+            if not ID.fullmatch(uid):
+                continue
+            if baseline:
+                if self.health()["probe"] is not None:
+                    break
+            elif (row["eventTime"] < self.started or not 0 <= now-row["eventTime"] <= AGE
+                  or now-self.checked.get(uid,0)<60000):
+                continue
+            if len(self.checked)>=128:
+                self.checked.pop(next(iter(self.checked)))
+            self.checked[uid] = now
+            with session.get(URL, params=dict(eventid=uid,format="xml",includearrivals="false"),
+                             timeout=(4,8),allow_redirects=False,stream=True) as r:
+                if r.status_code != 200:
+                    raise requests.HTTPError(response=r)
+                data = bytearray()
+                for chunk in r.iter_content(8192):
+                    data.extend(chunk)
+                    if len(data)>262144:
+                        raise ValueError("large XML")
+                event = reviewed(bytes(data), row)
+            with self.lock:
+                if baseline:
+                    self.stats["probe"] = "reviewed" if event else "filtered"
+                elif event and event["eventTime"]>=self.started:
+                    if uid not in self.ready:
+                        self.wake()
+                    self.ready[uid] = event
+                else:
+                    self.ready.pop(uid,None)
+            break  # at most one detail query per poll
+
+    def deliver(self, get, put, sender):
+        with self.lock:
+            rows = list(self.ready.values())
+        if rows:
+            from gfz_web import dispatch
+            sent = dispatch(rows,get,put,sender,int(time.time()*1000))
+            with self.lock:
+                self.stats["webSent"] += sent
+                for e in rows:
+                    self.ready.pop(e["id"],None)
+
     def run(self, stop):
-        delay = 30
+        delay = 15
         with requests.Session() as session:
             while not stop.is_set():
                 try:
-                    self.note("gfz", fetch(session, self.health()["baselineRows"] is None))
-                    delay = 30
+                    baseline = self.health()["baselineRows"] is None
+                    rows = fetch(session, baseline)
+                    self.note("gfz", rows)
+                    if self.web and rows:
+                        try:
+                            self.check(session, sorted(rows,key=lambda x:"dominican republic" not in x["place"].lower()), baseline)
+                        except requests.HTTPError:
+                            raise
+                        except Exception:
+                            with self.lock:
+                                self.stats["reviewErrors"] += 1
+                    delay = 15
                 except Exception as exc:
                     response = getattr(exc, "response", None)
                     code = getattr(response, "status_code", None)

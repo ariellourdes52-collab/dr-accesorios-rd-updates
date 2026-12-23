@@ -549,6 +549,14 @@ def _web_cycle(alerts, official, catalogue):
                   type(preliminary_error).__name__, flush=True)
 
 
+    # Serialized with both existing Web Push paths and their persistent history.
+    if globals().get("_gfz") is not None and EMSC_PRELIMINARY_ENABLED:
+        try:
+            _gfz.deliver(get_meta, set_meta, send_payload)
+        except Exception as exc:
+            print("[geofon] web only " + type(exc).__name__, flush=True)
+
+
 def _nodopin_cycle(alerts, official, catalogue):
     if alerts is not None and os.environ.get("NODOPIN_RAILWAY_FCM_ENABLED", "").lower() == "true":
         try:

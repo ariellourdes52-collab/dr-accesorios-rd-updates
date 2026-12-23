@@ -63,6 +63,9 @@ def already_seen(candidate, known):
         return True
     # Never collapse an ambiguous match between several distinct earthquakes.
     matches = [old for old in known if probable(candidate, old)]
+    # GFZ is corroboration, not a second competing alias of a feed event.
+    if any(x["source"] != "gfz" for x in matches):
+        matches = [x for x in matches if x["source"] != "gfz"]
     return bool(matches) and all(exact(matches[0], old) for old in matches)
 
 def read_history(get_meta, now_ms):

@@ -505,43 +505,10 @@ def agenda_push_payload(event: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def monitor_loop() -> None:
-    with requests.Session() as seismic_session, requests.Session() as emsc_session, ThreadPoolExecutor(
-        max_workers=2, thread_name_prefix="radar-feed"
-    ) as pool:
-        _monitor_cycles(pool, seismic_session, emsc_session, _shadow)
-
-
-def _monitor_cycles(pool, seismic_session, emsc_session, wake=None) -> None:
-    print(f"[webpush] radar + FCM every {RADAR_POLL_SECONDS}s, blog/agenda {POLL_SECONDS}s", flush=True)
-    global _emsc_health
-    direct = (EMSC_PRELIMINARY_ENABLED or
-              os.environ.get("NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED", "").lower() == "true" or
-              os.environ.get("DR_ANDROID_EMSC_FCM_MODE", "off").strip().lower() == "live")
-    while not _stop.is_set():
-        radar_ok = False
-        snapshot = _CycleEMSC(emsc_session)
-        pending = None
-        if direct:
-            try:
-                pending = pool.submit(snapshot.load)
-            except RuntimeError:
-                pass  # Synchronous fallback if the pool is unavailable.
-
+def _web_cycle(alerts, official, catalogue):
+    # Preserve feed-before-preliminary order within the Web Push ledger.
+    if alerts is not None:
         try:
-            alerts = active_alerts(pool, seismic_session)
-            # Independent, optional FCM to NodoPin. The original iOS/web-push
-            # radar path never depends on this service or its credentials.
-            if os.environ.get("NODOPIN_RAILWAY_FCM_ENABLED", "").lower() == "true":
-                try:
-                    from nodopin_fcm_bridge import relay_once
-                    relay_once(alerts, get_meta, set_meta)
-                except Exception as nodopin_error:
-                    print(
-                        "[nodopin-railway-fcm] optional relay failed: "
-                        + type(nodopin_error).__name__,
-                        flush=True,
-                    )
             current_keys = [alert_key(a) for a in alerts if alert_key(a)]
             raw_seen = get_meta("seen_alert_keys")
             from web_seismic_dedup import dispatch_feed
@@ -560,15 +527,112 @@ def _monitor_cycles(pool, seismic_session, emsc_session, wake=None) -> None:
                 merged = list(dict.fromkeys(current_keys + list(seen)))[:500]
                 if raw_seen != json.dumps(merged):
                     set_meta("seen_alert_keys", json.dumps(merged))
-            radar_ok = True
             set_meta("last_radar_poll_ok", str(int(time.time())))
         except Exception as exc:
-            print(f"[webpush] radar monitor error: {exc}", flush=True)
+            print("[webpush] radar dispatch error: " + type(exc).__name__, flush=True)
+    emsc_read = catalogue()
+    if emsc_read is not None and EMSC_PRELIMINARY_ENABLED:
+        try:
+            from early_seismic import poll_preliminary
+            # Preserve the official feed check before any preliminary dispatch.
+            # The EMSC-RTS earthquake catalogue itself remains required.
+            from web_seismic_dedup import skip_direct
+            now_ms = int(time.time() * 1000)
+            poll_preliminary(emsc_read, now_ms, official,
+                             get_meta, set_meta, send_payload,
+                             skip_event=lambda event: skip_direct(event, get_meta, now_ms))
+        except Exception as preliminary_error:
+            print("[webpush] EMSC preliminary poll error: " +
+                  type(preliminary_error).__name__, flush=True)
+
+
+def _nodopin_cycle(alerts, official, catalogue):
+    if alerts is not None and os.environ.get("NODOPIN_RAILWAY_FCM_ENABLED", "").lower() == "true":
+        try:
+            from nodopin_fcm_bridge import relay_once
+            relay_once(alerts, get_meta, set_meta)
+        except Exception as nodopin_error:
+            print(
+                "[nodopin-railway-fcm] optional relay failed: "
+                + type(nodopin_error).__name__,
+                flush=True,
+            )
+    emsc_read = catalogue()
+    if emsc_read is not None and os.environ.get("NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED", "").lower() == "true":
+        try:
+            from early_seismic import fetch_emsc
+            from early_fcm import relay_preliminary
+            now_ms = int(time.time() * 1000)
+            emsc_events = fetch_emsc(emsc_read, now_ms)
+            relay_preliminary(emsc_events, official, get_meta, set_meta, now_ms=now_ms)
+        except Exception as android_error:
+            print("[nodopin-emsc-fcm] optional relay error: " +
+                  type(android_error).__name__, flush=True)
+
+
+def monitor_loop() -> None:
+    with requests.Session() as seismic_session, requests.Session() as emsc_session, ThreadPoolExecutor(
+        max_workers=3, thread_name_prefix="radar-feed"
+    ) as pool:
+        _monitor_cycles(pool, seismic_session, emsc_session, _shadow)
+
+
+def _monitor_cycles(pool, seismic_session, emsc_session, wake=None) -> None:
+    print(f"[webpush] radar + FCM every {RADAR_POLL_SECONDS}s, blog/agenda {POLL_SECONDS}s", flush=True)
+    global _emsc_health
+    from threading import Lock
+    from concurrent.futures import Future
+
+    def submit_once(fn, *args):
+        # A failed thread start can leave a task queued. Both the queued
+        # task and inline fallback share one claim and one outcome.
+        claim = Lock()
+        outcome = Future()
+
+        def run():
+            if not claim.acquire(blocking=False):
+                return
+            try:
+                outcome.set_result(fn(*args))
+            except Exception as exc:
+                outcome.set_exception(exc)
+
+        try:
+            pool.submit(run)
+        except RuntimeError:
+            run()
+        return outcome
+
+    direct = (EMSC_PRELIMINARY_ENABLED or
+              os.environ.get("NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED", "").lower() == "true" or
+              os.environ.get("DR_ANDROID_EMSC_FCM_MODE", "off").strip().lower() == "live")
+    while not _stop.is_set():
+        snapshot = _CycleEMSC(emsc_session)
+        pending = submit_once(snapshot.load) if direct else None
+
+        try:
+            alerts = active_alerts(pool, seismic_session)
+        except Exception as exc:
+            print("[webpush] radar monitor error: " + type(exc).__name__, flush=True)
+            alerts = None
+        official = [a for a in (alerts or []) if a.get("_origin") == "seismic"]
+
+        def catalogue():
+            if pending is None:
+                return None
+            try:
+                return pending.result()
+            except Exception:
+                return None  # The monitor reports this error once below.
+
+        # Reuse the read pool. Each channel owns its ordered dispatch.
+        jobs = [submit_once(channel, alerts, official, catalogue)
+                for channel in (_nodopin_cycle, _web_cycle)]
 
         emsc_read = None
         if direct:
             try:
-                emsc_read = pending.result() if pending is not None else snapshot.load()
+                emsc_read = pending.result()
                 _emsc_health = dict(lastOk=int(time.time()), attempts=snapshot.attempts, error=None)
             except Exception as exc:
                 code = getattr(snapshot.response, "status_code", None)
@@ -576,49 +640,21 @@ def _monitor_cycles(pool, seismic_session, emsc_session, wake=None) -> None:
                 _emsc_health = dict(lastOk=_emsc_health["lastOk"], attempts=snapshot.attempts, error=error)
                 print(f"[radar] EMSC read failed {error} attempts={snapshot.attempts}", flush=True)
 
-        # Entirely isolated EMSC preliminary reader. Its errors cannot alter the
-        # existing USGS Web Push, Android NodoPin FCM, posts or agenda flows.
-        if emsc_read is not None and EMSC_PRELIMINARY_ENABLED:
-            try:
-                from early_seismic import poll_preliminary
-                # Preserve the official feed check before any preliminary dispatch.
-                # The EMSC-RTS earthquake catalogue itself remains required.
-                official = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
-                from web_seismic_dedup import skip_direct
-                now_ms = int(time.time() * 1000)
-                poll_preliminary(emsc_read, now_ms, official,
-                                 get_meta, set_meta, send_payload,
-                                 skip_event=lambda event: skip_direct(event, get_meta, now_ms))
-            except Exception as preliminary_error:
-                print("[webpush] EMSC preliminary poll error: " +
-                      type(preliminary_error).__name__, flush=True)
-
-        # NodoPin-only preliminary Android FCM. Separate from DR Accesorios RD
-        # Android and Web Push, which continue untouched above.
-        if emsc_read is not None and os.environ.get("NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED", "").lower() == "true":
-            try:
-                from early_seismic import fetch_emsc
-                from early_fcm import relay_preliminary
-                now_ms = int(time.time() * 1000)
-                emsc_events = fetch_emsc(emsc_read, now_ms)
-                official = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
-                relay_preliminary(emsc_events, official, get_meta, set_meta, now_ms=now_ms)
-            except Exception as android_error:
-                print("[nodopin-emsc-fcm] optional relay error: " +
-                      type(android_error).__name__, flush=True)
-
-        # DR Accesorios RD Android: optional and independent EMSC preliminary FCM.
-        # Do not change the original Apps Script USGS channel, Web Push or NodoPin.
         dr_mode = os.environ.get("DR_ANDROID_EMSC_FCM_MODE", "off").strip().lower()
         if dr_mode == "validate" or (dr_mode != "off" and emsc_read is not None):
             try:
                 from dr_android_early_fcm import relay_once as relay_dr_android_preliminary
-                usgs_alerts = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
-                relay_dr_android_preliminary(emsc_read, get_meta, set_meta, usgs_alerts)
+                relay_dr_android_preliminary(emsc_read, get_meta, set_meta, official)
             except Exception as dr_android_error:
                 print("[dr-android-emsc] isolated relay error: " +
                       type(dr_android_error).__name__ + ": " + str(dr_android_error)[:160], flush=True)
 
+        # Never replay a submitted send, even if a worker raises.
+        for job in jobs:
+            try:
+                job.result()
+            except Exception as exc:
+                print("[radar] dispatch worker error: " + type(exc).__name__, flush=True)
 
         if wake is not None and wake.accelerate:
             try:

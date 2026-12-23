@@ -52,6 +52,9 @@ ALLOWED_ORIGINS = {
 }
 
 _session = requests.Session()
+_content_session = requests.Session()
+_feed_ok = {"main": None, "seismic": None}
+_emsc_health = {"lastOk": None, "attempts": 0, "error": None}
 _stop = threading.Event()
 _firebase_jwks = PyJWKClient(FIREBASE_JWKS_URL)
 _github_jwks = PyJWKClient(GITHUB_OIDC_JWKS_URL)
@@ -179,26 +182,36 @@ def alert_key(alert: dict[str, Any]) -> str:
 
 
 class _CycleEMSC:
-    """Reuse an identical successful GET only within one serial dispatch cycle."""
+    """One validated catalogue snapshot per cycle. No delivery state here."""
     def __init__(self, session):
         self.session = session
-        self.clear()
-
-    def clear(self):
         self.response = None
-        self.key = None
-        self.until = 0.0
+        self.attempts = 0
 
     def get(self, url, **kwargs):
-        if self.response is not None and self.key == (url, kwargs) and time.monotonic() < self.until:
-            return self.response
-        self.clear()
-        response = self.session.get(url, **kwargs)
-        if response.status_code in (200, 204) and len(response.content) <= 512_000:
-            self.response = response
-            self.key = (url, kwargs)
-            self.until = time.monotonic() + 1.0
-        return response
+        # Only fetch_emsc uses this adapter. Replay the same raw catalogue so
+        # each relay still checks freshness against its own dispatch time.
+        if self.response is None:
+            self.attempts += 1
+            self.response = self.session.get(url, **kwargs)
+        return self.response
+
+    def load(self):
+        from early_seismic import fetch_emsc
+        started = time.monotonic()
+        for attempt in range(3):
+            try:
+                fetch_emsc(self, int(time.time() * 1000))
+                return self
+            except Exception as exc:
+                status = getattr(self.response, "status_code", None)
+                transient = (status in (500, 502, 503, 504) or
+                             isinstance(exc, (requests.Timeout, requests.ConnectionError)))
+                if (attempt == 2 or not transient or time.monotonic() - started >= 4 or
+                        "Retry-After" in getattr(self.response, "headers", {}) or
+                        _stop.wait(0.75 * (attempt + 1))):
+                    raise
+                self.response = None
 
 
 def fetch_json(url: str, allow_404: bool = False, *, session=None) -> dict[str, Any] | None:
@@ -240,6 +253,8 @@ def active_alerts(pool=None, seismic_session=None) -> list[dict[str, Any]]:
     for origin, feed in (("main", main), ("seismic", seismic)):
         if not feed:
             continue
+        if isinstance(feed, dict) and isinstance(feed.get("alerts"), list):
+            _feed_ok[origin] = int(time.time())
         for item in feed.get("alerts", []):
             if isinstance(item, dict) and is_current(item):
                 alert = dict(item)
@@ -255,7 +270,7 @@ def active_alerts(pool=None, seismic_session=None) -> list[dict[str, Any]]:
 
 
 def blogger_posts() -> list[dict[str, str]]:
-    response = _session.get(
+    response = _content_session.get(
         BLOG_FEED_URL,
         params={"webpush": time.time_ns()},
         headers={"Cache-Control": "no-cache"},
@@ -451,7 +466,7 @@ def mark_social_event(event_key: str) -> None:
 
 
 def agenda_feed() -> list[dict[str, Any]]:
-    result = _session.get(AGENDA_URL, timeout=12, allow_redirects=False,
+    result = _content_session.get(AGENDA_URL, timeout=12, allow_redirects=False,
                           headers={"Accept": "application/json", "Cache-Control": "no-cache"})
     result.raise_for_status()
     if len(result.content) > 600_000:
@@ -485,18 +500,27 @@ def agenda_push_payload(event: dict[str, Any]) -> dict[str, str]:
 
 
 def monitor_loop() -> None:
-    with requests.Session() as seismic_session, ThreadPoolExecutor(
-        max_workers=1, thread_name_prefix="radar-feed"
+    with requests.Session() as seismic_session, requests.Session() as emsc_session, ThreadPoolExecutor(
+        max_workers=2, thread_name_prefix="radar-feed"
     ) as pool:
-        _monitor_cycles(pool, seismic_session)
+        _monitor_cycles(pool, seismic_session, emsc_session)
 
 
-def _monitor_cycles(pool, seismic_session) -> None:
+def _monitor_cycles(pool, seismic_session, emsc_session) -> None:
     print(f"[webpush] radar + FCM every {RADAR_POLL_SECONDS}s, blog/agenda {POLL_SECONDS}s", flush=True)
-    next_content = 0.0
+    global _emsc_health
+    direct = (EMSC_PRELIMINARY_ENABLED or
+              os.environ.get("NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED", "").lower() == "true" or
+              os.environ.get("DR_ANDROID_EMSC_FCM_MODE", "off").strip().lower() == "live")
     while not _stop.is_set():
         radar_ok = False
-        posts_ok = False
+        snapshot = _CycleEMSC(emsc_session)
+        pending = None
+        if direct:
+            try:
+                pending = pool.submit(snapshot.load)
+            except RuntimeError:
+                pass  # Synchronous fallback if the pool is unavailable.
 
         try:
             alerts = active_alerts(pool, seismic_session)
@@ -535,14 +559,23 @@ def _monitor_cycles(pool, seismic_session) -> None:
         except Exception as exc:
             print(f"[webpush] radar monitor error: {exc}", flush=True)
 
-        emsc_read = _CycleEMSC(_session)
+        emsc_read = None
+        if direct:
+            try:
+                emsc_read = pending.result() if pending is not None else snapshot.load()
+                _emsc_health = dict(lastOk=int(time.time()), attempts=snapshot.attempts, error=None)
+            except Exception as exc:
+                code = getattr(snapshot.response, "status_code", None)
+                error = str(code) if code and code >= 400 else type(exc).__name__
+                _emsc_health = dict(lastOk=_emsc_health["lastOk"], attempts=snapshot.attempts, error=error)
+                print(f"[radar] EMSC read failed {error} attempts={snapshot.attempts}", flush=True)
+
         # Entirely isolated EMSC preliminary reader. Its errors cannot alter the
         # existing USGS Web Push, Android NodoPin FCM, posts or agenda flows.
-        if EMSC_PRELIMINARY_ENABLED:
+        if emsc_read is not None and EMSC_PRELIMINARY_ENABLED:
             try:
                 from early_seismic import poll_preliminary
-                # EMSC is independent: never wait for a slow or failed USGS
-                # source. Compare with the official entries if available.
+                # Preserve the official feed check before any preliminary dispatch.
                 # The EMSC-RTS earthquake catalogue itself remains required.
                 official = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
                 from web_seismic_dedup import skip_direct
@@ -551,13 +584,12 @@ def _monitor_cycles(pool, seismic_session) -> None:
                                  get_meta, set_meta, send_payload,
                                  skip_event=lambda event: skip_direct(event, get_meta, now_ms))
             except Exception as preliminary_error:
-                emsc_read.clear()
                 print("[webpush] EMSC preliminary poll error: " +
                       type(preliminary_error).__name__, flush=True)
 
         # NodoPin-only preliminary Android FCM. Separate from DR Accesorios RD
         # Android and Web Push, which continue untouched above.
-        if os.environ.get("NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED", "").lower() == "true":
+        if emsc_read is not None and os.environ.get("NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED", "").lower() == "true":
             try:
                 from early_seismic import fetch_emsc
                 from early_fcm import relay_preliminary
@@ -566,13 +598,13 @@ def _monitor_cycles(pool, seismic_session) -> None:
                 official = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
                 relay_preliminary(emsc_events, official, get_meta, set_meta, now_ms=now_ms)
             except Exception as android_error:
-                emsc_read.clear()
                 print("[nodopin-emsc-fcm] optional relay error: " +
                       type(android_error).__name__, flush=True)
 
         # DR Accesorios RD Android: optional and independent EMSC preliminary FCM.
         # Do not change the original Apps Script USGS channel, Web Push or NodoPin.
-        if os.environ.get("DR_ANDROID_EMSC_FCM_MODE", "off").lower() != "off":
+        dr_mode = os.environ.get("DR_ANDROID_EMSC_FCM_MODE", "off").strip().lower()
+        if dr_mode == "validate" or (dr_mode != "off" and emsc_read is not None):
             try:
                 from dr_android_early_fcm import relay_once as relay_dr_android_preliminary
                 usgs_alerts = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
@@ -581,14 +613,13 @@ def _monitor_cycles(pool, seismic_session) -> None:
                 print("[dr-android-emsc] isolated relay error: " +
                       type(dr_android_error).__name__ + ": " + str(dr_android_error)[:160], flush=True)
 
-        # The interim cycle includes both mobile relays and Web Push.
-        # No concurrent writers, no catch-up bursts after a slow network call.
-        if time.monotonic() < next_content:
-            if radar_ok:
-                set_meta("last_poll_ok", str(int(time.time())))
-            _stop.wait(RADAR_POLL_SECONDS)
-            continue
 
+        _stop.wait(RADAR_POLL_SECONDS)
+
+
+def content_loop() -> None:
+    # Independent HTTP session and separate ledgers. One worker per feed.
+    while not _stop.is_set():
         try:
             posts = blogger_posts()
             current_post_ids = [post["id"] for post in posts]
@@ -611,8 +642,9 @@ def _monitor_cycles(pool, seismic_session) -> None:
                     )
 
                 merged_posts = list(dict.fromkeys(current_post_ids + list(seen_posts)))[:500]
-                set_meta("seen_post_ids", json.dumps(merged_posts))
-            posts_ok = True
+                encoded_posts = json.dumps(merged_posts)
+                if raw_seen_posts != encoded_posts:
+                    set_meta("seen_post_ids", encoded_posts)
             set_meta("last_blog_poll_ok", str(int(time.time())))
         except Exception as exc:
             print(f"[webpush] blog monitor error: {exc}", flush=True)
@@ -638,8 +670,9 @@ def _monitor_cycles(pool, seismic_session) -> None:
             else:
                 known = set(json.loads(previous))
                 new_items = [e for e in agenda if e["id"] not in known]
-                set_meta("seen_agenda_event_ids_v1",
-                         json.dumps(list(dict.fromkeys(ids + list(known)))[:500]))
+                encoded_ids = json.dumps(list(dict.fromkeys(ids + list(known)))[:500])
+                if previous != encoded_ids:
+                    set_meta("seen_agenda_event_ids_v1", encoded_ids)
                 if WEBPUSH_AGENDA_ENABLED:
                     now = datetime.now(timezone.utc)
                     for item in new_items:
@@ -657,11 +690,9 @@ def _monitor_cycles(pool, seismic_session) -> None:
         except Exception as exc:
             print(f"[agenda webpush] poll error: {type(exc).__name__}", flush=True)
 
-        if radar_ok or posts_ok:
-            set_meta("last_poll_ok", str(int(time.time())))
 
-        next_content = time.monotonic() + POLL_SECONDS
-        _stop.wait(RADAR_POLL_SECONDS)
+
+        _stop.wait(POLL_SECONDS)
 
 
 @app.after_request
@@ -683,19 +714,23 @@ def health():
         linked = conn.execute(
             "SELECT COUNT(*) AS n FROM subscriptions WHERE firebase_uid IS NOT NULL AND firebase_uid != ''"
         ).fetchone()["n"]
+    radar = get_meta("last_radar_poll_ok")
+    blog = get_meta("last_blog_poll_ok")
     return jsonify(
         ok=True,
         subscriptions=count,
         socialLinkedSubscriptions=linked,
-        lastPollOk=get_meta("last_poll_ok"),
-        lastRadarPollOk=get_meta("last_radar_poll_ok"),
-        lastBlogPollOk=get_meta("last_blog_poll_ok"),
+        lastPollOk=max(filter(None, (radar, blog)), default=None),
+        lastRadarPollOk=radar,
+        lastBlogPollOk=blog,
         lastSocialDispatchAt=get_meta("last_social_dispatch_at"),
         agendaWebPushEnabled=WEBPUSH_AGENDA_ENABLED,
         emscPreliminaryEnabled=EMSC_PRELIMINARY_ENABLED,
         nodopinEmscPreliminaryFcmEnabled=os.environ.get('NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED', '').lower() == 'true',
         drAndroidEmscFcmMode=os.environ.get('DR_ANDROID_EMSC_FCM_MODE', 'off'),
         lastAgendaPollOk=get_meta("last_agenda_poll_ok"),
+        emscRead=_emsc_health,
+        feedReadOk=_feed_ok.copy(),
         pollSeconds=RADAR_POLL_SECONDS,
         contentPollSeconds=POLL_SECONDS,
         nodopinFcmEnabled=os.environ.get("NODOPIN_RAILWAY_FCM_ENABLED", "").lower() == "true",
@@ -843,3 +878,4 @@ init_db()
 
 if os.environ.get("DISABLE_MONITOR", "0") != "1":
     threading.Thread(target=monitor_loop, name="dr-radar-webpush-monitor", daemon=True).start()
+    threading.Thread(target=content_loop, name="dr-content-monitor", daemon=True).start()

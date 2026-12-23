@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/roblox-demanda-ftc-controles-parentales-chat.html",
   "title": "Roblox. Cómo revisar los controles parentales",
   "jpeg_sha256": "8736f2f7bc801807795268852ffbbbc183446ff143999bd4ef787a34d36c840e",
   "caption_sha256": "02390302131f8377ba0d0a149804e7cd68d34c385c947bcdd29daa5c4faa9fe8",
-  "created_at": "2026-12-23T12:08:51.881925+00:00"
+  "created_at": "2026-12-23T12:08:51.881925+00:00",
+  "facebook_media_id": "875159429020764_122148828267183523",
+  "completed_at": "2026-12-23T12:08:57.148631+00:00"
 }

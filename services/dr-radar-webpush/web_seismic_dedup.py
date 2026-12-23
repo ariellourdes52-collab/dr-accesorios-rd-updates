@@ -11,7 +11,7 @@ def identity(alert):
     q = alert.get("earthquake")
     if not isinstance(q, dict):
         return None
-    source = {"USGS": "usgs", "EMSC-RTS": "emsc", "EMSC": "emsc"}.get(q.get("source"))
+    source = {"GEOFON": "gfz", "USGS": "usgs", "EMSC-RTS": "emsc", "EMSC": "emsc"}.get(q.get("source"))
     if source is None:
         return None
     ids = {k: str(q[v]).strip() for k, v in
@@ -19,7 +19,7 @@ def identity(alert):
     if q.get("sourceEventId"):
         ids.setdefault(source, str(q["sourceEventId"]).strip())
     key = str(alert.get("id") or "")
-    for k in ("usgs", "emsc"):
+    for k in ("usgs", "emsc", "gfz"):
         prefix = "earthquake-" + k + "-"
         if key.startswith(prefix) and len(key) > len(prefix):
             ids.setdefault(k, key[len(prefix):])

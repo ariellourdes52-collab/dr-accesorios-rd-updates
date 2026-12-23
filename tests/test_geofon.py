@@ -147,3 +147,30 @@ class Reviewed(unittest.TestCase):
         self.assertIsNone(w.reviewed(raw.replace(b"manual",b"automatic"),self.e))
         self.assertIsNone(w.reviewed(raw.replace(b"confirmed",b"rejected"),self.e))
         self.assertIsNone(w.reviewed(raw.replace(b"<description>",b"<type>explosion</type><description>"),self.e))
+
+class SharedFeed(unittest.TestCase):
+    def test_mobile(self):
+        from web_seismic_dedup import identity, exact
+        from early_seismic import matches_usgs
+        o = Observer(Mock())
+        t = int(time.time()*1000)
+        e = dict(id="gfz2026abcd", eventTime=t, latitude=18.5, longitude=-70, magnitude=4.5, depthKm=12)
+        o.mobile[e["id"]] = (e,t)
+        self.assertEqual(o.reviewed_snapshot(), [e])
+        alert = dict(id="earthquake-gfz-"+e["id"],earthquake=dict(e,source="GEOFON",sourceEventId=e["id"]))
+        self.assertTrue(matches_usgs(e,alert))
+        self.assertFalse(matches_usgs(dict(e,eventTime=t-100000),alert))
+        self.assertTrue(exact(identity(alert),dict(ids={"gfz":e["id"]})))
+        o.note("emsc",[dict(e,id="other")])
+        self.assertEqual(o.reviewed_snapshot(),[])
+        o.seen["emsc"].clear()
+        o.mobile[e["id"]] = (e,t-95000)
+        self.assertEqual(o.reviewed_snapshot(),[])
+        o.mobile[e["id"]] = (e,t)
+        o.web=False
+        self.assertEqual(o.reviewed_snapshot(),[])
+
+    def test_depth(self):
+        raw = XML.replace(b"</origin>",b"<depth><value>12500</value></depth></origin>")
+        e = dict(id="gfz2025uoyy",eventTime=1735689600000,latitude=18.5,longitude=-70,magnitude=4.5)
+        self.assertEqual(w.reviewed(raw,e)["depthKm"],12.5)

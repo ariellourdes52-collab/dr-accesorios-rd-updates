@@ -774,6 +774,14 @@ def cors_headers(response):
     return response
 
 
+@app.route("/radar/gfz-reviewed", methods=["GET"])
+def gfz_reviewed():
+    events = _gfz.reviewed_snapshot() if _gfz and os.getenv("GFZ_FEED","1") == "1" else []
+    response = jsonify(schema=1, generatedAt=int(time.time()*1000), events=events)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/health", methods=["GET"])
 def health():
     with closing(db()) as conn:

@@ -110,7 +110,7 @@ def fetch_emsc(session: Any, now_ms: int) -> list[dict[str, Any]]:
 
 def matches_usgs(early: dict[str, Any], official: dict[str, Any]) -> bool:
     quake = official.get("earthquake") if isinstance(official, dict) else None
-    if not isinstance(quake, dict) or quake.get("source") != "USGS":
+    if not isinstance(quake, dict) or quake.get("source") not in ("USGS", "GEOFON"):
         return False
     try:
         event_time = float(quake["eventTime"])

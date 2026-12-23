@@ -62,6 +62,7 @@ class Observer:
     def __init__(self, wake):
         self.web = os.getenv("GEOFON_WEB", "1") == "1"
         self.ready = {}
+        self.mobile = {}
         self.checked = {}
         self.started = int(time.time()*1000)
         self.wake = wake
@@ -162,9 +163,26 @@ class Observer:
                     if uid not in self.ready:
                         self.wake()
                     self.ready[uid] = event
+                    if len(self.mobile) >= 64:
+                        self.mobile.pop(next(iter(self.mobile)))
+                    self.mobile[uid] = (event, now)
                 else:
                     self.ready.pop(uid,None)
+                    self.mobile.pop(uid,None)
             break  # at most one detail query per poll
+
+    def reviewed_snapshot(self):
+        """Read only, independent of the Web Push queue. No historical probe."""
+        from gfz_web import AGE
+        now = int(time.time()*1000)
+        with self.lock:
+            if not self.web or self.stats["error"]:
+                return []
+            return [dict(e) for e, checked in self.mobile.values()
+                    if e["eventTime"] >= self.started and 0 <= now-checked <= 90000
+                    and 0 <= now-e["eventTime"] <= AGE and "depthKm" in e
+                    and not any(abs(e["eventTime"]-item[0][0]) <= 90000
+                                for src in ("emsc","usgs") for item in self.seen[src].values())]
 
     def deliver(self, get, put, sender):
         with self.lock:

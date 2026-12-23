@@ -53,7 +53,14 @@ def reviewed(data, record):
         return None
     if not any(_distance(*CENTER,lat,lon)<=radius and m>=minimum for radius,minimum in RULES):
         return None
-    return dict(id=uid,eventTime=t,latitude=lat,longitude=lon,magnitude=m)
+    result = dict(id=uid,eventTime=t,latitude=lat,longitude=lon,magnitude=m)
+    try:
+        depth = float(origin.findtext("depth/value")) / 1000
+        if 0 <= depth <= 750:
+            result["depthKm"] = depth
+    except (TypeError, ValueError):
+        pass
+    return result
 
 
 def dispatch(events, get_meta, set_meta, send, now):

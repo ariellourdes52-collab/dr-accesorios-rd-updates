@@ -509,10 +509,10 @@ def monitor_loop() -> None:
     with requests.Session() as seismic_session, requests.Session() as emsc_session, ThreadPoolExecutor(
         max_workers=2, thread_name_prefix="radar-feed"
     ) as pool:
-        _monitor_cycles(pool, seismic_session, emsc_session)
+        _monitor_cycles(pool, seismic_session, emsc_session, _shadow)
 
 
-def _monitor_cycles(pool, seismic_session, emsc_session) -> None:
+def _monitor_cycles(pool, seismic_session, emsc_session, wake=None) -> None:
     print(f"[webpush] radar + FCM every {RADAR_POLL_SECONDS}s, blog/agenda {POLL_SECONDS}s", flush=True)
     global _emsc_health
     direct = (EMSC_PRELIMINARY_ENABLED or
@@ -620,6 +620,13 @@ def _monitor_cycles(pool, seismic_session, emsc_session) -> None:
                       type(dr_android_error).__name__ + ": " + str(dr_android_error)[:160], flush=True)
 
 
+        if wake is not None and wake.accelerate:
+            try:
+                wake.wait_for_poll(RADAR_POLL_SECONDS)
+                continue
+            except Exception as exc:
+                print("[emsc-wake] fallback " + type(exc).__name__, flush=True)
+                wake = None
         _stop.wait(RADAR_POLL_SECONDS)
 
 
@@ -884,13 +891,13 @@ def unsubscribe():
 init_db()
 
 if os.environ.get("DISABLE_MONITOR", "0") != "1":
-    threading.Thread(target=monitor_loop, name="dr-radar-webpush-monitor", daemon=True).start()
-    threading.Thread(target=content_loop, name="dr-content-monitor", daemon=True).start()
     if EMSC_PRELIMINARY_ENABLED and os.environ.get("EMSC_WS_SHADOW", "1") == "1":
         try:
             from emsc_shadow import Shadow
-            _shadow = Shadow()
+            _shadow = Shadow(accelerate=os.environ.get("EMSC_WS_WAKE", "1") == "1")
             threading.Thread(target=_shadow.run, args=(_stop,), name="emsc-observe", daemon=True).start()
         except Exception as exc:
             _shadow = None
             print("[emsc-observe] unavailable " + type(exc).__name__, flush=True)
+    threading.Thread(target=monitor_loop, name="dr-radar-webpush-monitor", daemon=True).start()
+    threading.Thread(target=content_loop, name="dr-content-monitor", daemon=True).start()

@@ -1,4 +1,4 @@
-"""Passive EMSC timing only. No delivery imports, persistence or polling."""
+"""EMSC timing and early wakeup only. No delivery imports, persistence or polling."""
 import json
 import threading
 import time
@@ -9,11 +9,15 @@ URL = "wss://www.seismicportal.eu/standing_order/websocket"
 
 
 class Shadow:
-    def __init__(self):
+    def __init__(self, accelerate=False):
+        self.accelerate = accelerate
+        self.signal = threading.Event()
+        self.deadline = None
+        self.last_wake = float("-inf")
         self.lock = threading.Lock()
         self.seen = OrderedDict()
         self.baseline = False
-        self.stats = dict(mode="observe", connected=False, connections=0, errors=0,
+        self.stats = dict(mode="wake-http" if accelerate else "observe", wakes=0, lastWake=None, connected=False, connections=0, errors=0,
                           error=None, frames=0, invalid=0, lastFrame=None, eligible=0,
                           pairs=0, wsFirst=0, httpFirst=0, lastLeadSec=None)
 
@@ -36,6 +40,8 @@ class Shadow:
                 row[source] = now
                 if source == "ws":
                     self.stats["eligible"] += 1
+                    if self.accelerate and "http" not in row:
+                        self.signal.set()
                 if not row["baseline"] and "http" in row and "ws" in row:
                     lead = row["http"] - row["ws"]
                     self.stats["pairs"] += 1
@@ -44,6 +50,31 @@ class Shadow:
                     self.stats["lastLeadSec"] = round(lead, 3)
             if source == "http":
                 self.baseline = True
+
+    def wait_for_poll(self, interval):
+        """Single consumer. An early check never moves the regular deadline."""
+        now = time.monotonic()
+        if self.deadline is None:
+            self.deadline = now + interval
+        while True:
+            now = time.monotonic()
+            if now >= self.deadline:
+                self.deadline = None
+                self.signal.clear()
+                return
+            # Coalesce bursts and cap extra reads at one every three seconds.
+            if self.signal.is_set():
+                cooldown = self.last_wake + 3 - now
+                if cooldown > 0:
+                    time.sleep(min(cooldown, self.deadline - now))
+                    continue
+                self.signal.clear()
+                self.last_wake = now
+                with self.lock:
+                    self.stats["wakes"] += 1
+                    self.stats["lastWake"] = int(time.time())
+                return
+            self.signal.wait(self.deadline - now)
 
     def receive(self, raw):
         with self.lock:

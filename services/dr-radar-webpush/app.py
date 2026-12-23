@@ -31,6 +31,8 @@ BLOG_FEED_URL = os.environ.get(
     "https://draccesoriosrd.blogspot.com/feeds/posts/default?alt=json&max-results=10",
 )
 POLL_SECONDS = max(15, int(os.environ.get("POLL_SECONDS", "30")))
+# Web Push and both Android FCM relays share the radar cadence.
+RADAR_POLL_SECONDS = max(15, min(POLL_SECONDS, int(os.environ.get("RADAR_POLL_SECONDS", "15"))))
 AGENDA_URL = 'https://dr-accesorios-rd-agenda.web.app/agenda/events.json'
 WEBPUSH_AGENDA_ENABLED = os.environ.get('WEBPUSH_AGENDA_ENABLED', 'false') == 'true'
 # Explicit opt-in: the existing USGS path and NodoPin FCM remain unchanged.
@@ -490,7 +492,8 @@ def monitor_loop() -> None:
 
 
 def _monitor_cycles(pool, seismic_session) -> None:
-    print(f"[webpush] monitor started every {POLL_SECONDS}s", flush=True)
+    print(f"[webpush] radar + FCM every {RADAR_POLL_SECONDS}s, blog/agenda {POLL_SECONDS}s", flush=True)
+    next_content = 0.0
     while not _stop.is_set():
         radar_ok = False
         posts_ok = False
@@ -525,7 +528,8 @@ def _monitor_cycles(pool, seismic_session) -> None:
                 dispatch_feed(alerts, seen, alert_key, send_alert, get_meta, set_meta,
                               int(time.time() * 1000))
                 merged = list(dict.fromkeys(current_keys + list(seen)))[:500]
-                set_meta("seen_alert_keys", json.dumps(merged))
+                if raw_seen != json.dumps(merged):
+                    set_meta("seen_alert_keys", json.dumps(merged))
             radar_ok = True
             set_meta("last_radar_poll_ok", str(int(time.time())))
         except Exception as exc:
@@ -576,6 +580,14 @@ def _monitor_cycles(pool, seismic_session) -> None:
             except Exception as dr_android_error:
                 print("[dr-android-emsc] isolated relay error: " +
                       type(dr_android_error).__name__ + ": " + str(dr_android_error)[:160], flush=True)
+
+        # The interim cycle includes both mobile relays and Web Push.
+        # No concurrent writers, no catch-up bursts after a slow network call.
+        if time.monotonic() < next_content:
+            if radar_ok:
+                set_meta("last_poll_ok", str(int(time.time())))
+            _stop.wait(RADAR_POLL_SECONDS)
+            continue
 
         try:
             posts = blogger_posts()
@@ -648,7 +660,8 @@ def _monitor_cycles(pool, seismic_session) -> None:
         if radar_ok or posts_ok:
             set_meta("last_poll_ok", str(int(time.time())))
 
-        _stop.wait(POLL_SECONDS)
+        next_content = time.monotonic() + POLL_SECONDS
+        _stop.wait(RADAR_POLL_SECONDS)
 
 
 @app.after_request
@@ -683,7 +696,9 @@ def health():
         nodopinEmscPreliminaryFcmEnabled=os.environ.get('NODOPIN_EMSC_PRELIMINARY_FCM_ENABLED', '').lower() == 'true',
         drAndroidEmscFcmMode=os.environ.get('DR_ANDROID_EMSC_FCM_MODE', 'off'),
         lastAgendaPollOk=get_meta("last_agenda_poll_ok"),
-        pollSeconds=POLL_SECONDS,
+        pollSeconds=RADAR_POLL_SECONDS,
+        contentPollSeconds=POLL_SECONDS,
+        nodopinFcmEnabled=os.environ.get("NODOPIN_RAILWAY_FCM_ENABLED", "").lower() == "true",
         blogFeed=BLOG_FEED_URL,
     )
 

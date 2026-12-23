@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/usps-incidente-rastrear-paquetes-rd-sms-falsos.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "6b52b0a6a02ea4f2a5f5bc88be1e0fc4ba09b3e34f47467026797a0fd648279d",
   "caption_sha256": "6317952f67a92f68b4ff6a6c85ecd5924d0f36860a35a6b0ec2c1c4bf3921f76",
   "created_at": "2026-12-23T19:09:04.225460+00:00",
-  "container_id": "18005790399110510"
+  "container_id": "18005790399110510",
+  "threads_media_id": "17916068568303531",
+  "completed_at": "2026-12-23T19:09:14.909174+00:00"
 }

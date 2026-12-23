@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/starship-vuelo-16-spacex-recuperacion-dos-etapas.html",
   "title": "SpaceX recupera las dos etapas de Starship",
   "image_sha256": "6fbe96ec7eb36bdade8b5a498ec62d40ebad1cd87ec48eb633cee9fd53b773a9",
   "caption_sha256": "792e2438aaa78c060f825afdc6641720d096a7abc44ac2fc98f8e216681c593c",
-  "created_at": "2026-12-23T23:08:24.240689+00:00"
+  "created_at": "2026-12-23T23:08:24.240689+00:00",
+  "container_id": "18188615497429315"
 }

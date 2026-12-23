@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/iphone-ios-27-album-temporal-fotos-navidad-icloud.html",
   "caption_sha256": "5ff1291b4ff1e8032e101d22a288c7403cfed2e878999577c3f66d043a8bf0b4",
   "image_sha256": "ba3524e009fa0f2adb3702aedab424337bff47bcb478e24bc2c2c5b08284127f",
-  "created_at": "2026-12-23T15:09:58.745140+00:00"
+  "created_at": "2026-12-23T15:09:58.745140+00:00",
+  "x_post_id": "2135754824083993054",
+  "published_at": "2026-12-23T15:10:05.328736+00:00"
 }

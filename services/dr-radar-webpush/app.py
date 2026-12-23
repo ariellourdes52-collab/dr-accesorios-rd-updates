@@ -56,6 +56,7 @@ _content_session = requests.Session()
 _feed_ok = {"main": None, "seismic": None}
 _emsc_health = {"lastOk": None, "attempts": 0, "error": None}
 _stop = threading.Event()
+_shadow = None
 _firebase_jwks = PyJWKClient(FIREBASE_JWKS_URL)
 _github_jwks = PyJWKClient(GITHUB_OIDC_JWKS_URL)
 
@@ -201,7 +202,12 @@ class _CycleEMSC:
         started = time.monotonic()
         for attempt in range(3):
             try:
-                fetch_emsc(self, int(time.time() * 1000))
+                events = fetch_emsc(self, int(time.time() * 1000))
+                try:
+                    if _shadow is not None:
+                        _shadow.record("http", events)
+                except Exception:
+                    pass  # Timing telemetry must never retry a catalogue read.
                 return self
             except Exception as exc:
                 status = getattr(self.response, "status_code", None)
@@ -730,6 +736,7 @@ def health():
         drAndroidEmscFcmMode=os.environ.get('DR_ANDROID_EMSC_FCM_MODE', 'off'),
         lastAgendaPollOk=get_meta("last_agenda_poll_ok"),
         emscRead=_emsc_health,
+        emscShadow=_shadow.health() if _shadow is not None else None,
         feedReadOk=_feed_ok.copy(),
         pollSeconds=RADAR_POLL_SECONDS,
         contentPollSeconds=POLL_SECONDS,
@@ -879,3 +886,11 @@ init_db()
 if os.environ.get("DISABLE_MONITOR", "0") != "1":
     threading.Thread(target=monitor_loop, name="dr-radar-webpush-monitor", daemon=True).start()
     threading.Thread(target=content_loop, name="dr-content-monitor", daemon=True).start()
+    if EMSC_PRELIMINARY_ENABLED and os.environ.get("EMSC_WS_SHADOW", "1") == "1":
+        try:
+            from emsc_shadow import Shadow
+            _shadow = Shadow()
+            threading.Thread(target=_shadow.run, args=(_stop,), name="emsc-observe", daemon=True).start()
+        except Exception as exc:
+            _shadow = None
+            print("[emsc-observe] unavailable " + type(exc).__name__, flush=True)

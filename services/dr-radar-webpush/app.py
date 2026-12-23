@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import base64
 import json
 import os
@@ -175,8 +176,31 @@ def alert_key(alert: dict[str, Any]) -> str:
     )
 
 
-def fetch_json(url: str, allow_404: bool = False) -> dict[str, Any] | None:
-    response = _session.get(
+class _CycleEMSC:
+    """Reuse an identical successful GET only within one serial dispatch cycle."""
+    def __init__(self, session):
+        self.session = session
+        self.clear()
+
+    def clear(self):
+        self.response = None
+        self.key = None
+        self.until = 0.0
+
+    def get(self, url, **kwargs):
+        if self.response is not None and self.key == (url, kwargs) and time.monotonic() < self.until:
+            return self.response
+        self.clear()
+        response = self.session.get(url, **kwargs)
+        if response.status_code in (200, 204) and len(response.content) <= 512_000:
+            self.response = response
+            self.key = (url, kwargs)
+            self.until = time.monotonic() + 1.0
+        return response
+
+
+def fetch_json(url: str, allow_404: bool = False, *, session=None) -> dict[str, Any] | None:
+    response = (session if session is not None else _session).get(
         url,
         params={"webpush": time.time_ns()},
         headers={"Cache-Control": "no-cache"},
@@ -188,7 +212,14 @@ def fetch_json(url: str, allow_404: bool = False) -> dict[str, Any] | None:
     return response.json()
 
 
-def active_alerts() -> list[dict[str, Any]]:
+def active_alerts(pool=None, seismic_session=None) -> list[dict[str, Any]]:
+    # Only network reads overlap. Preserve feed order, baseline and all writes.
+    pending = None
+    if pool is not None and seismic_session is not None:
+        try:
+            pending = pool.submit(fetch_json, SEISMIC_URL, True, session=seismic_session)
+        except RuntimeError:
+            pass  # Fall back to the original sequential read.
     main = None
     seismic = None
     try:
@@ -196,7 +227,7 @@ def active_alerts() -> list[dict[str, Any]]:
     except Exception as exc:
         print(f"[webpush] radar.json error: {exc}", flush=True)
     try:
-        seismic = fetch_json(SEISMIC_URL, True)
+        seismic = pending.result() if pending is not None else fetch_json(SEISMIC_URL, True)
     except Exception as exc:
         print(f"[webpush] seismic feed error: {exc}", flush=True)
 
@@ -452,13 +483,20 @@ def agenda_push_payload(event: dict[str, Any]) -> dict[str, str]:
 
 
 def monitor_loop() -> None:
+    with requests.Session() as seismic_session, ThreadPoolExecutor(
+        max_workers=1, thread_name_prefix="radar-feed"
+    ) as pool:
+        _monitor_cycles(pool, seismic_session)
+
+
+def _monitor_cycles(pool, seismic_session) -> None:
     print(f"[webpush] monitor started every {POLL_SECONDS}s", flush=True)
     while not _stop.is_set():
         radar_ok = False
         posts_ok = False
 
         try:
-            alerts = active_alerts()
+            alerts = active_alerts(pool, seismic_session)
             # Independent, optional FCM to NodoPin. The original iOS/web-push
             # radar path never depends on this service or its credentials.
             if os.environ.get("NODOPIN_RAILWAY_FCM_ENABLED", "").lower() == "true":
@@ -493,6 +531,7 @@ def monitor_loop() -> None:
         except Exception as exc:
             print(f"[webpush] radar monitor error: {exc}", flush=True)
 
+        emsc_read = _CycleEMSC(_session)
         # Entirely isolated EMSC preliminary reader. Its errors cannot alter the
         # existing USGS Web Push, Android NodoPin FCM, posts or agenda flows.
         if EMSC_PRELIMINARY_ENABLED:
@@ -504,10 +543,11 @@ def monitor_loop() -> None:
                 official = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
                 from web_seismic_dedup import skip_direct
                 now_ms = int(time.time() * 1000)
-                poll_preliminary(_session, now_ms, official,
+                poll_preliminary(emsc_read, now_ms, official,
                                  get_meta, set_meta, send_payload,
                                  skip_event=lambda event: skip_direct(event, get_meta, now_ms))
             except Exception as preliminary_error:
+                emsc_read.clear()
                 print("[webpush] EMSC preliminary poll error: " +
                       type(preliminary_error).__name__, flush=True)
 
@@ -518,10 +558,11 @@ def monitor_loop() -> None:
                 from early_seismic import fetch_emsc
                 from early_fcm import relay_preliminary
                 now_ms = int(time.time() * 1000)
-                emsc_events = fetch_emsc(_session, now_ms)
+                emsc_events = fetch_emsc(emsc_read, now_ms)
                 official = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
                 relay_preliminary(emsc_events, official, get_meta, set_meta, now_ms=now_ms)
             except Exception as android_error:
+                emsc_read.clear()
                 print("[nodopin-emsc-fcm] optional relay error: " +
                       type(android_error).__name__, flush=True)
 
@@ -531,7 +572,7 @@ def monitor_loop() -> None:
             try:
                 from dr_android_early_fcm import relay_once as relay_dr_android_preliminary
                 usgs_alerts = [a for a in alerts if a.get("_origin") == "seismic"] if radar_ok else []
-                relay_dr_android_preliminary(_session, get_meta, set_meta, usgs_alerts)
+                relay_dr_android_preliminary(emsc_read, get_meta, set_meta, usgs_alerts)
             except Exception as dr_android_error:
                 print("[dr-android-emsc] isolated relay error: " +
                       type(dr_android_error).__name__ + ": " + str(dr_android_error)[:160], flush=True)

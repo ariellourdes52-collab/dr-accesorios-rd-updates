@@ -155,6 +155,22 @@ class Observer:
                     if len(data)>262144:
                         raise ValueError("large XML")
                 event = reviewed(bytes(data), row)
+                if baseline and not event:
+                    from xml.etree import ElementTree as ET
+                    if b"<!" not in data and b"\0" not in data:
+                        root = ET.fromstring(bytes(data))
+                        for x in root.iter():
+                            x.tag = x.tag.split("}")[-1]
+                        for key in ("event","origin","magnitude"):
+                            node = root.find(".//"+key)
+                            if node is not None:
+                                for path in ("type","evaluationMode","evaluationStatus","creationInfo/agencyID",
+                                             "originID","description/text","preferredOriginID","preferredMagnitudeID",
+                                             "time/value","mag/value"):
+                                    value = node.findtext(path)
+                                    if value:
+                                        print("[gfz-sample]",key,path,repr(value[:110]),flush=True)
+                                print("[gfz-sample]",key,repr(node.get("publicID","")[:120]),flush=True)
             with self.lock:
                 if baseline:
                     self.stats["probe"] = "reviewed" if event else "filtered"
@@ -187,7 +203,10 @@ class Observer:
                     self.note("gfz", rows)
                     if self.web and rows:
                         try:
-                            self.check(session, sorted(rows,key=lambda x:"dominican republic" not in x["place"].lower()), baseline)
+                            # Known published manual solution, always excluded from the live queue.
+                            sample = dict(id="gfz2025uoyy",eventTime=1760987626100,
+                                          latitude=18.52,longitude=-70.51,magnitude=5.0)
+                            self.check(session, [sample] if baseline else rows, baseline)
                         except requests.HTTPError:
                             raise
                         except Exception:

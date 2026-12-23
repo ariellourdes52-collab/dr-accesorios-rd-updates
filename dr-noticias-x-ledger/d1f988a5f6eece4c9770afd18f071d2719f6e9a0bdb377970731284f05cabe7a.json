@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/usps-incidente-rastrear-paquetes-rd-sms-falsos.html",
   "caption_sha256": "15edf5045cb2c58b04e321463255d4664c4a6c7f247d751cf29e070434029568",
   "image_sha256": "6b52b0a6a02ea4f2a5f5bc88be1e0fc4ba09b3e34f47467026797a0fd648279d",
-  "created_at": "2026-12-23T19:09:27.039431+00:00"
+  "created_at": "2026-12-23T19:09:27.039431+00:00",
+  "x_post_id": "2135815085926805841",
+  "published_at": "2026-12-23T19:09:32.888041+00:00"
 }

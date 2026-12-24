@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/casio-yotpo-datos-clientes-compras-republica-dominicana.html",
   "title": "Casio y Yotpo. Qué datos pudieron quedar expuestos",
   "jpeg_sha256": "c1cd29974419b09b09144d51df78403284925c92f54a9a5be7f56bbb2261ee2a",
   "caption_sha256": "73686b240404a2accd129788d387ff17313cd324d42af23a28702718ba16a8b4",
-  "created_at": "2026-12-24T19:09:36.752756+00:00"
+  "created_at": "2026-12-24T19:09:36.752756+00:00",
+  "container_id": "18006134835110510"
 }

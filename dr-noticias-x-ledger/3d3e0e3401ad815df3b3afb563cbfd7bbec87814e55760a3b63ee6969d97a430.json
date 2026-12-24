@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/nasa-osiris-apex-reflejo-oceanos-tierra-exoplanetas.html",
   "caption_sha256": "2d19db097855e56fc04bc19f6bf88010074599911c205e49aa1817d2321b80c8",
   "image_sha256": "8aea84407ec530f087694ea137a7a5e006e403a4854b95c69c721e8b2fa8d3a2",
-  "created_at": "2026-12-24T23:09:40.223941+00:00"
+  "created_at": "2026-12-24T23:09:40.223941+00:00",
+  "x_post_id": "2136237927273226559",
+  "published_at": "2026-12-24T23:09:46.123163+00:00"
 }

@@ -57,6 +57,7 @@ _feed_ok = {"main": None, "seismic": None}
 _emsc_health = {"lastOk": None, "attempts": 0, "error": None}
 _stop = threading.Event()
 _gfz = None
+_publisher = None
 _shadow = None
 _firebase_jwks = PyJWKClient(FIREBASE_JWKS_URL)
 _github_jwks = PyJWKClient(GITHUB_OIDC_JWKS_URL)
@@ -782,6 +783,14 @@ def gfz_reviewed():
     return response
 
 
+@app.route("/radar/claim", methods=["POST"])
+def publisher_claim():
+    if _publisher is None or request.content_length != 64 or request.mimetype != "text/plain":
+        return "denied", 403
+    action = _publisher.claim(request.stream.read(64))
+    return action, 403 if action == "denied" else 200
+
+
 @app.route("/health", methods=["GET"])
 def health():
     with closing(db()) as conn:
@@ -805,6 +814,7 @@ def health():
         drAndroidEmscFcmMode=os.environ.get('DR_ANDROID_EMSC_FCM_MODE', 'off'),
         lastAgendaPollOk=get_meta("last_agenda_poll_ok"),
         emscRead=_emsc_health,
+        publisherWake=dict(_publisher.state) if _publisher else None,
         geofon=_gfz.health() if _gfz is not None else None,
         emscShadow=_shadow.health() if _shadow is not None else None,
         feedReadOk=_feed_ok.copy(),
@@ -973,3 +983,13 @@ if os.environ.get("DISABLE_MONITOR", "0") != "1":
         except Exception as exc:
             _gfz = None
             print("[geofon] unavailable " + type(exc).__name__, flush=True)
+
+    if os.getenv("RADAR_WAKE_URL"):
+        try:
+            from publisher_wake import Publisher
+            _publisher = Publisher(os.environ["RADAR_WAKE_URL"],
+                                   lambda: _gfz.reviewed_snapshot() if _gfz and os.getenv("GFZ_FEED","1") == "1" else [])
+            threading.Thread(target=_publisher.run, args=(_stop,), name="publisher-wake", daemon=True).start()
+        except Exception as exc:
+            _publisher = None
+            print("[publisher] disabled " + type(exc).__name__, flush=True)

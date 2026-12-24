@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/navidad-rd-intrant-google-maps-sin-conexion.html",
   "title": "Navidad en RD. Usa Google Maps sin conexión",
   "image_sha256": "64cbfe0b750fa639cebdf231dafd2e5be248746958675f97f4e54ab5b357190e",
   "caption_sha256": "59311fb00251716e75f968c0a0d230c02ea07a16ef061031eb3f4fc4a3c08d42",
-  "created_at": "2026-12-24T15:08:19.689552+00:00"
+  "created_at": "2026-12-24T15:08:19.689552+00:00",
+  "container_id": "18188670334429315"
 }

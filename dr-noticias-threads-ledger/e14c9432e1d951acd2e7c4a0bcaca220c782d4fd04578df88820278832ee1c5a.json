@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/sea-of-stars-gratis-epic-games-navidad-rd.html",
   "title": "Sea of Stars gratis en Epic hasta mediodía en RD",
   "jpeg_sha256": "5782df431a5b18530a261543ed582ed3ed32e97a8bbc2d1f98c4670f8d0361fc",
   "caption_sha256": "23807b6f1b159808d6ac9bd6362199ce221ad443f62cec8d383f5ddb79bb94e5",
-  "created_at": "2026-12-25T15:09:14.040431+00:00"
+  "created_at": "2026-12-25T15:09:14.040431+00:00",
+  "container_id": "18006399822110510"
 }

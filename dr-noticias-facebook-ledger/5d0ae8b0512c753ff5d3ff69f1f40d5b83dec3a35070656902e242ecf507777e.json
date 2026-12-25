@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/brecha-nhg-health-singapur-verificar-llamadas-clinicas-rd.html",
   "title": "Brecha en Singapur afecta a 1,1 millones",
   "jpeg_sha256": "5eb890af1abcb71ab557626d54408990baea83194ad36edb325e1913f5685858",
   "caption_sha256": "d9a42eec2c162d58a99c1d5f5671d798dd5706108e18cf301f22126e3bd7de03",
-  "created_at": "2026-12-25T23:08:54.869763+00:00"
+  "created_at": "2026-12-25T23:08:54.869763+00:00",
+  "facebook_media_id": "875159429020764_122149074633183523",
+  "completed_at": "2026-12-25T23:09:00.681781+00:00"
 }

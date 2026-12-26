@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/rebajas-videojuegos-pc-consolas-diciembre-2026-rd.html",
   "caption_sha256": "d88641a86671dc2db7f1abae8c5f631e5eb28cd05fff58ce48799161b7d70a75",
   "image_sha256": "620a86a24bcb58fba4044fb395da94ec575a04ae2ac147b757a34bc3744ee486",
-  "created_at": "2026-12-26T12:09:57.671974+00:00"
+  "created_at": "2026-12-26T12:09:57.671974+00:00",
+  "x_post_id": "2136796678783107188",
+  "published_at": "2026-12-26T12:10:02.851848+00:00"
 }

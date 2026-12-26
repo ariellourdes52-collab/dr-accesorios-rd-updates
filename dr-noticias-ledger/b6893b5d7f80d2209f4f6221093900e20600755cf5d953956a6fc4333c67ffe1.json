@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/carlos-alcaraz-indice-bajo-presion-atp-google-sheets.html",
   "title": "Alcaraz bajo presión. Cómo calcular sus 263,5",
   "image_sha256": "fd9a16497e07323a0ea012bc3478a377b43f01651ee8ee79b92f101e44073b14",
   "caption_sha256": "1f8136f66a67a4de141c08ca6f1686a2dc31133b920297b1a7c28baccd8e0b37",
-  "created_at": "2026-12-26T23:08:39.786805+00:00"
+  "created_at": "2026-12-26T23:08:39.786805+00:00",
+  "container_id": "18188893468429315"
 }

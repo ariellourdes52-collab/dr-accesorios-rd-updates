@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/alerta-verde-oleaje-costa-atlantica-rd-indomet-celular.html",
   "title": "Oleaje en RD. Consulta el aviso desde tu celular",
   "jpeg_sha256": "2c327bfb8988dfd1bfc632396b5324212c063f4a2278f0a1257dfe4f09571da6",
   "caption_sha256": "e5dbb8a9a8aa1d118947afd848b11d0ea64300870f224bc2baf2ca9441f380de",
-  "created_at": "2026-12-26T15:08:58.100636+00:00"
+  "created_at": "2026-12-26T15:08:58.100636+00:00",
+  "facebook_media_id": "875159429020764_122149146759183523",
+  "completed_at": "2026-12-26T15:09:06.537227+00:00"
 }

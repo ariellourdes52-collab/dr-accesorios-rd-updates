@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/alerta-verde-oleaje-costa-atlantica-rd-indomet-celular.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "2c327bfb8988dfd1bfc632396b5324212c063f4a2278f0a1257dfe4f09571da6",
   "caption_sha256": "22bd3eb6b00a5609ef0d7de4eefa1ad5120b80ab7b1bbecde257ddb710e4cad6",
   "created_at": "2026-12-26T15:09:36.372076+00:00",
-  "container_id": "18006649353110510"
+  "container_id": "18006649353110510",
+  "threads_media_id": "17976127689235220",
+  "completed_at": "2026-12-26T15:09:45.210955+00:00"
 }

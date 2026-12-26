@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/anacron-ubuntu-debian-cve-2026-159651-actualizacion.html",
   "title": "Anacron en Ubuntu y Debian. ¿Debes actualizar?",
   "jpeg_sha256": "2ca5db55caead25634c4e74e02fbd65a507cd267e1f40ff94328935105d955a4",
   "caption_sha256": "abe279426cb6148ddff60b4722bb1dab14935531c9f36a3e75ea708269cf16e2",
-  "created_at": "2026-12-26T19:09:19.282621+00:00"
+  "created_at": "2026-12-26T19:09:19.282621+00:00",
+  "container_id": "18006686811110510"
 }

@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/iphone-botones-hapticos-project-bongo.html",
   "title": "¿Volverá Apple a probar botones hápticos?",
   "jpeg_sha256": "76c3d20f1d11486d8f9a4dc497a76e915cce28d73d2a92cea0debca7adf17c9c",
   "caption_sha256": "a6c908f9ba736155fce965c7d8071de8bef77c5fe6784da247b05c5d6615971b",
-  "created_at": "2026-12-27T15:08:50.654274+00:00"
+  "created_at": "2026-12-27T15:08:50.654274+00:00",
+  "facebook_media_id": "875159429020764_122149257531183523",
+  "completed_at": "2026-12-27T15:08:55.100818+00:00"
 }

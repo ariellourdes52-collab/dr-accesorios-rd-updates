@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/coinbase-robo-navidad-fondos-corporativos.html",
   "title": "Coinbase confirma robo de fondos propios",
   "jpeg_sha256": "76315052f7d02eccba38d510ecfd043a3ec477c46b72b8b3342c34d61b12da0e",
   "caption_sha256": "68b8b187f7f7e8b95cf491f4b99aa6707329d52a2173eaadbab3235218b5102c",
-  "created_at": "2026-12-27T23:09:18.732905+00:00"
+  "created_at": "2026-12-27T23:09:18.732905+00:00",
+  "container_id": "18006872634110510"
 }

@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/epic-games-unbeatable-gratis-hora-rd.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "3ed64754993a0a99ee3797e0911fafdb42c841fc428ccad428b11ffb1f98a6f7",
   "caption_sha256": "f86ad8954a6d6c62963631fa2d23a257ed67ed7dd80d994100a0961656c55827",
   "created_at": "2026-12-27T12:09:19.703211+00:00",
-  "container_id": "18006784914110510"
+  "container_id": "18006784914110510",
+  "threads_media_id": "18043955708849040",
+  "completed_at": "2026-12-27T12:09:31.696705+00:00"
 }

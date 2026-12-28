@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/trump-controles-exportacion-chips-ia-china.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "2d61c786fafc1e5eb445e3a16dc3b8f9b92ab253bb26d98d1c1c31214ac62723",
   "caption_sha256": "9d5c9d4321c594314a35400539b21c06c918230ec7d34f06711df035d7c1a338",
   "created_at": "2026-12-28T23:03:18.055814+00:00",
-  "container_id": "18007000218110510"
+  "container_id": "18007000218110510",
+  "threads_media_id": "18124113236002195",
+  "completed_at": "2026-12-28T23:03:31.477014+00:00"
 }

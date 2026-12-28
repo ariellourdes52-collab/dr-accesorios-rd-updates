@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/vodafone-reino-unido-brecha-datos-bancarios.html",
   "caption_sha256": "eb63f064602d9d5faab3f0d66ab6c48889f44a58fc73625aa486595bd9a805a6",
   "image_sha256": "cf5a7ec5ddde63e2e701f3ff494fb14e341ae4f629fa68c30dbf9b90f303555d",
-  "created_at": "2026-12-28T19:10:28.495171+00:00"
+  "created_at": "2026-12-28T19:10:28.495171+00:00",
+  "x_post_id": "2137627288816497011",
+  "published_at": "2026-12-28T19:10:35.734364+00:00"
 }

@@ -1,9 +1,10 @@
 {
-  "status": "reserved",
+  "status": "container_created",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ps6-precio-lanzamiento-sony-omdia.html",
   "title": "PS6 podría salir a la venta con pérdidas",
   "image_sha256": "8891c296d460b2f91886a6fe905f3e9fbae7e0157715697fd2a2c7f355f19520",
   "caption_sha256": "5879af2ff86a8d0b47aba3fdf85e990ca82dcd735399c52631e7cbd2a0782ce9",
-  "created_at": "2026-12-28T12:08:21.998187+00:00"
+  "created_at": "2026-12-28T12:08:21.998187+00:00",
+  "container_id": "18189021139429315"
 }

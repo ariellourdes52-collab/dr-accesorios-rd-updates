@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ps6-precio-lanzamiento-sony-omdia.html",
   "caption_sha256": "cb5ec3c8bafef5876028ba9a3f35b422a170e82a51dd52dd559a1b657bf517b4",
   "image_sha256": "8891c296d460b2f91886a6fe905f3e9fbae7e0157715697fd2a2c7f355f19520",
-  "created_at": "2026-12-28T12:09:50.053653+00:00"
+  "created_at": "2026-12-28T12:09:50.053653+00:00",
+  "x_post_id": "2137521424097296492",
+  "published_at": "2026-12-28T12:09:55.585811+00:00"
 }

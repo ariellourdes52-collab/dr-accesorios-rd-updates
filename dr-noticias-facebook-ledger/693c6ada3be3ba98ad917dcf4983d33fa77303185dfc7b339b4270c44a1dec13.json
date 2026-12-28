@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/iphone-18-18e-air-2-fecha-marzo-2027.html",
   "title": "iPhone 18 y 18e apuntan al 10 de marzo",
   "jpeg_sha256": "45462396de174080bfe2dd5417ea4e4327250df70282e5119018415c0ea0f4f5",
   "caption_sha256": "9e8fde662856f3c35966e76a35e6d5902f513188cde070be1216474492be7e67",
-  "created_at": "2026-12-28T15:08:56.895543+00:00"
+  "created_at": "2026-12-28T15:08:56.895543+00:00",
+  "facebook_media_id": "875159429020764_122149365693183523",
+  "completed_at": "2026-12-28T15:09:01.708741+00:00"
 }

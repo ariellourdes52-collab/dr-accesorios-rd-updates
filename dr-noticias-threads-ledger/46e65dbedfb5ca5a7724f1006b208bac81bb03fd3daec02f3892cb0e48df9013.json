@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/iphone-18-18e-air-2-fecha-marzo-2027.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "45462396de174080bfe2dd5417ea4e4327250df70282e5119018415c0ea0f4f5",
   "caption_sha256": "1c553243706697c7de75d91f8ce8d28c68d4b00d36ef3f4f8dc608444c5940aa",
   "created_at": "2026-12-28T15:09:25.146011+00:00",
-  "container_id": "18006951702110510"
+  "container_id": "18006951702110510",
+  "threads_media_id": "17890267173627099",
+  "completed_at": "2026-12-28T15:09:40.907574+00:00"
 }

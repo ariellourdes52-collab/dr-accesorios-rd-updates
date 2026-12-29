@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ghost-of-yotei-pc-prueba-no-oficial-rendimiento.html",
   "title": "Ghost of Yōtei corre en PC de forma no oficial",
   "jpeg_sha256": "2965d5841723a0d05e559c35604371a5398dea217e0dd6ea7d088814288e7c75",
   "caption_sha256": "431986870aee0c6802edff0f6e7828c3c847ea12f550d3aad2ac19c9bc0fdbb6",
-  "created_at": "2026-12-29T12:08:54.351553+00:00"
+  "created_at": "2026-12-29T12:08:54.351553+00:00",
+  "facebook_media_id": "875159429020764_122149458459183523",
+  "completed_at": "2026-12-29T12:08:58.682811+00:00"
 }

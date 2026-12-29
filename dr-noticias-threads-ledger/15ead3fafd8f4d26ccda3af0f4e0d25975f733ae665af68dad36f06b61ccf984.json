@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/anthropic-claude-desktop-umber-finch-privacidad.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "5cf5e9559e93671e53be96b16c882492546ec6bd251bd401c8b232af90109403",
   "caption_sha256": "2063b2eb235332474083b0878258ef48bbb3e19774c4fc76da23becafbddc499",
   "created_at": "2026-12-29T19:09:39.066408+00:00",
-  "container_id": "18007105278110510"
+  "container_id": "18007105278110510",
+  "threads_media_id": "17991605223122887",
+  "completed_at": "2026-12-29T19:09:52.077412+00:00"
 }

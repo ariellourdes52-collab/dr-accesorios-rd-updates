@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/nothing-phone-4c-precio-memoria-ram-india.html",
   "title": "Nothing Phone (4c) llega con solo 4 GB de RAM",
   "jpeg_sha256": "a3f9b0d07d4c7c7c63c41df6e6d31c9fc024a9b7aebca06cec48761e570fed49",
   "caption_sha256": "6e6743b57a4ebab7e94d9f00fad4282db7a766e8f97c2c343a3d321f56523196",
-  "created_at": "2026-12-29T15:09:49.675831+00:00"
+  "created_at": "2026-12-29T15:09:49.675831+00:00",
+  "container_id": "18007080750110510"
 }

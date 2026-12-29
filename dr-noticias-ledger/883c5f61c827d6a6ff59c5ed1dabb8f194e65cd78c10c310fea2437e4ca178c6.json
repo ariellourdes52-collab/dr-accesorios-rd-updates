@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/codex-cloud-vista-previa-apps-iphone-ipad.html",
   "title": "Codex permite probar apps de iPhone sin Mac",
   "image_sha256": "36c24a0ee80371715059bc1f3b7d04f76601ef8deeaaed653f457663476cdf0b",
   "caption_sha256": "921d5da97b39c2721501c7d758245b7d205cc8d8266d85683f49cf891c95bbd7",
   "created_at": "2026-12-29T23:08:21.858386+00:00",
-  "container_id": "18189143377429315"
+  "container_id": "18189143377429315",
+  "instagram_media_id": "18109973513022379",
+  "completed_at": "2026-12-29T23:08:35.914342+00:00"
 }

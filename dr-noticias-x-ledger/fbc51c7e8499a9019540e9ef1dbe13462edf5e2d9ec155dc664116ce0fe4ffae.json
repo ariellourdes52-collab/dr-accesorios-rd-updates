@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/ghost-of-yotei-pc-prueba-no-oficial-rendimiento.html",
   "caption_sha256": "7d1f82ddb101ed804227951ae71447a1fa6bf135a4e255427f891bd6e3fa69eb",
   "image_sha256": "2965d5841723a0d05e559c35604371a5398dea217e0dd6ea7d088814288e7c75",
-  "created_at": "2026-12-29T12:09:51.924348+00:00"
+  "created_at": "2026-12-29T12:09:51.924348+00:00",
+  "x_post_id": "2137883825397256484",
+  "published_at": "2026-12-29T12:09:58.822524+00:00"
 }

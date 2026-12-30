@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/spacex-lunarlink-605-satelites-internet-luna.html",
   "caption_sha256": "6fc5a64a503e9bd6d9a415117a5464c46d4eef223f4f3ada4827be5d96a740e5",
   "image_sha256": "a7f313b21c06e307b5c047c83dcfc946bbd148ab6b9f5062d45976d225826b9c",
-  "created_at": "2026-12-30T23:09:46.440316+00:00"
+  "created_at": "2026-12-30T23:09:46.440316+00:00",
+  "x_post_id": "2138412286049911145",
+  "published_at": "2026-12-30T23:09:53.664242+00:00"
 }

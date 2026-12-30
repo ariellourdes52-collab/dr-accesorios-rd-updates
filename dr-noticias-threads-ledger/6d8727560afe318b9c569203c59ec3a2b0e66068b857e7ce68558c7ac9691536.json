@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/gta-vi-ventas-navidad-65-millones-alinea.html",
   "title": "GTA VI habría vendido 65.4 millones de copias",
   "jpeg_sha256": "e8d48a7e85bd1a8610dab0747826939d51229af15c351b795e255d607bdcafe6",
   "caption_sha256": "5799bc988cc4c4b7d627ec1087ad0aa11b02d44daf8a4bcd3323f0e8c8bf4276",
-  "created_at": "2026-12-30T12:09:12.643844+00:00"
+  "created_at": "2026-12-30T12:09:12.643844+00:00",
+  "container_id": "18007177167110510"
 }

@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/google-gemini-4-robo-codigo-hydrogen-carbon.html",
   "title": "Google confirma el robo de código de Gemini 4",
   "jpeg_sha256": "1ddb6336c81804817d8e20fed094991d48790cca85ae44e3d8c796d6cc48b900",
   "caption_sha256": "11263edc5e35c1ce57623edaec9118c44af14f35a8475b49ad0ff3835022cd3f",
-  "created_at": "2026-12-30T19:08:53.466707+00:00"
+  "created_at": "2026-12-30T19:08:53.466707+00:00",
+  "facebook_media_id": "875159429020764_122149600803183523",
+  "completed_at": "2026-12-30T19:08:58.673791+00:00"
 }

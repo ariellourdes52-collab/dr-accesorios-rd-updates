@@ -1,11 +1,12 @@
 {
   "platform": "threads",
-  "status": "reserved",
+  "status": "container_created",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/spacex-lunarlink-605-satelites-internet-luna.html",
   "title": "SpaceX propone 605 satélites para la Luna",
   "jpeg_sha256": "a7f313b21c06e307b5c047c83dcfc946bbd148ab6b9f5062d45976d225826b9c",
   "caption_sha256": "8b0230e67b56844b85901338ad0cd8dc0a55e37d4168d42fea28b68eefef813c",
-  "created_at": "2026-12-30T23:09:18.274259+00:00"
+  "created_at": "2026-12-30T23:09:18.274259+00:00",
+  "container_id": "18007234731110510"
 }

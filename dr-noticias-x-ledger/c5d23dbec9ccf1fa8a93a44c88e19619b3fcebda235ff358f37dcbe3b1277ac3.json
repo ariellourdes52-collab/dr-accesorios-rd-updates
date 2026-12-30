@@ -1,9 +1,11 @@
 {
   "platform": "x",
-  "status": "reserved",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/whatsapp-fotos-videos-enlaces-recientes-iphone.html",
   "caption_sha256": "1c65e6972e87857803733b815b6eb1157c78ed96f026b31ea091821ba40e88c0",
   "image_sha256": "bcabc91aa580f06c9c4f22850d32df34f43eaf075be47e7768b315ed157a7500",
-  "created_at": "2026-12-30T15:10:05.685780+00:00"
+  "created_at": "2026-12-30T15:10:05.685780+00:00",
+  "x_post_id": "2138291584076853267",
+  "published_at": "2026-12-30T15:10:16.063620+00:00"
 }

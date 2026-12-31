@@ -1,10 +1,12 @@
 {
-  "status": "container_created",
+  "status": "published",
   "account": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/moviles-2026-iphone-duo-samsung-viettel-rd.html",
   "title": "Móviles 2026 · Del iPhone plegable a Viettel en RD",
   "image_sha256": "80eabd1eea6cd4019a888c1f6219b180ee01365c643c9b4da5f9b56465e61f40",
   "caption_sha256": "bf8adc498aedb01fb02db2212f9ac339363fd77c24efab402145229e0b223eee",
   "created_at": "2026-12-31T15:08:25.082726+00:00",
-  "container_id": "18189290179429315"
+  "container_id": "18189290179429315",
+  "instagram_media_id": "18120993971163753",
+  "completed_at": "2026-12-31T15:08:34.938771+00:00"
 }

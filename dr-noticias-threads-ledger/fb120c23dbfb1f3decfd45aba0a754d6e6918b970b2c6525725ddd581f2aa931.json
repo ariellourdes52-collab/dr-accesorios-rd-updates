@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/moviles-2026-iphone-duo-samsung-viettel-rd.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "80eabd1eea6cd4019a888c1f6219b180ee01365c643c9b4da5f9b56465e61f40",
   "caption_sha256": "1677e633bc01930cd5fabeba9191d7054a3d7b201a0c496e8d2fae99f684b4e1",
   "created_at": "2026-12-31T15:09:20.764080+00:00",
-  "container_id": "18007355898110510"
+  "container_id": "18007355898110510",
+  "threads_media_id": "18004496223020321",
+  "completed_at": "2026-12-31T15:09:32.469984+00:00"
 }

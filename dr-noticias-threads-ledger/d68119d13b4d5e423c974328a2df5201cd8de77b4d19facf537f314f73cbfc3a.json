@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2026/12/gaming-2026-gta-vi-playstation-xbox-nintendo.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "9a89df44dad2eb4a328ee823b87c05d979f1a81edd0f2c144afe5b4cd88b1ebc",
   "caption_sha256": "1152f73f7611c8cff4d7be2a9433f7b53c849df80cfe6a9ade9982960fb9332e",
   "created_at": "2026-12-31T12:09:08.749533+00:00",
-  "container_id": "18007325808110510"
+  "container_id": "18007325808110510",
+  "threads_media_id": "18117903490888234",
+  "completed_at": "2026-12-31T12:09:18.742157+00:00"
 }

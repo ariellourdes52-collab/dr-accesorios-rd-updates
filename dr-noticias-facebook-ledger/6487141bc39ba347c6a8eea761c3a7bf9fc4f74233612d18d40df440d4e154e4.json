@@ -1,10 +1,12 @@
 {
-  "status": "reserved",
+  "status": "published",
   "platform": "facebook",
   "page_id": "875159429020764",
   "article_url": "https://draccesoriosrd.blogspot.com/2027/01/metroid-ravenous-until-dawn-2-enero-2027.html",
   "title": "Metroid y Until Dawn 2 coinciden el 28 de enero",
   "jpeg_sha256": "e9976877b058bcc4802bc946998363f88c70a58671f8e015cd856a4ab4a28236",
   "caption_sha256": "f69807ec6689e0c93581b61b15b70dc3e51f9f1dc3ced321b845ba4feb17d763",
-  "created_at": "2027-01-02T12:08:46.397801+00:00"
+  "created_at": "2027-01-02T12:08:46.397801+00:00",
+  "facebook_media_id": "875159429020764_122149877229183523",
+  "completed_at": "2027-01-02T12:08:51.095699+00:00"
 }

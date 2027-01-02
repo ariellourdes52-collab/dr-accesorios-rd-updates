@@ -1,6 +1,6 @@
 {
   "platform": "threads",
-  "status": "container_created",
+  "status": "published",
   "account_id": "28329657306656174",
   "username": "drnoticiastech",
   "article_url": "https://draccesoriosrd.blogspot.com/2027/01/metroid-ravenous-until-dawn-2-enero-2027.html",
@@ -8,5 +8,7 @@
   "jpeg_sha256": "e9976877b058bcc4802bc946998363f88c70a58671f8e015cd856a4ab4a28236",
   "caption_sha256": "a84c26f6b76dd183c6566f8041ffed9c080784f8c0a5c5cb0d1e3326a6df2814",
   "created_at": "2027-01-02T12:09:04.536630+00:00",
-  "container_id": "18007700439110510"
+  "container_id": "18007700439110510",
+  "threads_media_id": "18115194581193143",
+  "completed_at": "2027-01-02T12:09:14.975679+00:00"
 }
